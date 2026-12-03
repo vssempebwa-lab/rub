@@ -13,9 +13,9 @@ export const defaultSiteContent: SiteContentMap = {
     mapAddress: 'Plot 42, Acacia Avenue, Kololo, Kampala, Uganda',
     hoursWeekday: 'Monday - Saturday: 9:00 AM - 6:00 PM',
     hoursWeekend: 'Sunday: By appointment',
-    footerHours: 'Mon–Sat, 9AM–6PM',
+    footerHours: 'Mon-Sat, 9AM-6PM',
     footerDescription:
-      'Professional photography for weddings, portraits, graduations, and events across Uganda. This is our public studio website — bookings and portfolio live here.',
+      'Professional photography for weddings, portraits, graduations, and events across Uganda. This is our public studio website - bookings and portfolio live here.',
     footerCopyright: 'Rub Shoots Photography. All rights reserved.',
     currencyCode: 'UGX',
     seoTitle: 'Rub Shoots Photography | Professional Photography Services',
