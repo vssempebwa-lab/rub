@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { ArrowRight, Camera, Check, Clock, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { BookSessionDialog } from '@/components/layout/book-session-dialog';
 import { cn } from '@/lib/utils';
-import { contactLink, currencyCode, type PricingPackage } from '@/lib/pricing-data';
+import { currencyCode, type PricingPackage } from '@/lib/pricing-data';
 
 type PricingCardProps = {
   packageItem: PricingPackage;
@@ -26,8 +26,6 @@ export function PricingCard({
   featured = false,
   compact = false,
 }: PricingCardProps) {
-  const isExternalContactLink = contactLink.startsWith('http');
-
   return (
     <article
       className={cn(
@@ -94,24 +92,22 @@ export function PricingCard({
         </p>
       )}
 
-      <Button
-        asChild
-        className={cn(
-          'mt-6 w-full bg-orange-600 text-white hover:bg-orange-700',
-          featured && 'bg-red-700 hover:bg-red-800'
-        )}
-        variant="default"
-      >
-        <Link
-          href={contactLink}
-          target={isExternalContactLink ? '_blank' : undefined}
-          rel={isExternalContactLink ? 'noreferrer' : undefined}
-        >
-          <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
-          {packageItem.ctaLabel ?? 'Book Now'}
-          <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-        </Link>
-      </Button>
+      <BookSessionDialog
+        defaultEventType={packageItem.name}
+        trigger={
+          <Button
+            className={cn(
+              'mt-6 w-full bg-orange-600 text-white hover:bg-orange-700',
+              featured && 'bg-red-700 hover:bg-red-800'
+            )}
+            variant="default"
+          >
+            <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
+            {packageItem.ctaLabel ?? 'Book Now'}
+            <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+          </Button>
+        }
+      />
     </article>
   );
 }
