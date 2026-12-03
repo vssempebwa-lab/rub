@@ -278,10 +278,11 @@ export function WebsiteManager() {
                 <FieldGroup label="Footer hours summary"><Input value={business.footerHours} onChange={(e) => setContent({ ...content, business: { ...business, footerHours: e.target.value } })} /></FieldGroup>
                 <FieldGroup label="Currency code"><Input value={business.currencyCode} onChange={(e) => setContent({ ...content, business: { ...business, currencyCode: e.target.value } })} /></FieldGroup>
               </div>
-              <div className="grid sm:grid-cols-3 gap-4">
+              <div className="grid sm:grid-cols-2 gap-4">
                 <FieldGroup label="Instagram URL"><Input value={business.social.instagram} onChange={(e) => setContent({ ...content, business: { ...business, social: { ...business.social, instagram: e.target.value } } })} /></FieldGroup>
                 <FieldGroup label="Facebook URL"><Input value={business.social.facebook} onChange={(e) => setContent({ ...content, business: { ...business, social: { ...business.social, facebook: e.target.value } } })} /></FieldGroup>
                 <FieldGroup label="Twitter URL"><Input value={business.social.twitter} onChange={(e) => setContent({ ...content, business: { ...business, social: { ...business.social, twitter: e.target.value } } })} /></FieldGroup>
+                <FieldGroup label="WhatsApp URL" hint="Click-to-chat link, e.g. https://wa.me/256705500291"><Input value={business.social.whatsapp} onChange={(e) => setContent({ ...content, business: { ...business, social: { ...business.social, whatsapp: e.target.value } } })} /></FieldGroup>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <FieldGroup label="SEO title"><Input value={business.seoTitle} onChange={(e) => setContent({ ...content, business: { ...business, seoTitle: e.target.value } })} /></FieldGroup>
