@@ -69,8 +69,9 @@ INSERT INTO site_content (key, value) VALUES
 ('business', '{
   "businessName": "Rub Shoots",
   "tagline": "Photography Studio",
-  "phones": ["+256 700 123 456", "+256 772 987 654"],
-  "emails": ["hello@rubshoots.com", "bookings@rubshoots.com"],
+  "logo": "https://images.pexels.com/photos/2253870/pexels-photo-2253870.jpeg?auto=compress&cs=tinysrgb&w=600",
+  "phones": ["+256705500291"],
+  "emails": ["rubshootsphotography@gmail.com"],
   "addressLine1": "Plot 42, Acacia Avenue",
   "addressLine2": "Kololo",
   "city": "Kampala",
@@ -78,15 +79,16 @@ INSERT INTO site_content (key, value) VALUES
   "mapAddress": "Plot 42, Acacia Avenue, Kololo, Kampala, Uganda",
   "hoursWeekday": "Monday - Saturday: 9:00 AM - 6:00 PM",
   "hoursWeekend": "Sunday: By appointment",
-  "footerHours": "Mon–Sat, 9AM–6PM",
-  "footerDescription": "Professional photography for weddings, portraits, graduations, and events across Uganda. This is our public studio website — bookings and portfolio live here.",
+  "footerHours": "Mon-Sat, 9AM-6PM",
+  "footerDescription": "Professional photography for weddings, portraits, graduations, and events across Uganda. This is our public studio website - bookings and portfolio live here.",
   "currencyCode": "UGX",
   "seoTitle": "Rub Shoots Photography | Professional Photography Services",
   "seoDescription": "Wedding, portrait, graduation, corporate, and event photography. Book your session today.",
   "social": {
     "instagram": "",
     "facebook": "",
-    "twitter": ""
+    "twitter": "",
+    "whatsapp": "https://wa.me/256705500291"
   }
 }'::jsonb),
 ('home', '{

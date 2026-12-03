@@ -17,6 +17,7 @@ export type SocialLinks = {
 export type BusinessContent = {
   businessName: string;
   tagline: string;
+  logo?: string;
   phones: string[];
   emails: string[];
   addressLine1: string;

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Camera, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,9 +43,19 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 lg:h-[4.5rem]">
           <Link href="/" className="flex items-center gap-3 group">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 group-hover:bg-primary/15 transition-colors">
-              <Camera className="h-5 w-5 text-primary" />
-            </span>
+            {business.logo ? (
+              <Image
+                src={business.logo}
+                alt={`${business.businessName} logo`}
+                width={36}
+                height={36}
+                className="rounded-full object-cover group-hover:opacity-90 transition-opacity"
+              />
+            ) : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 group-hover:bg-primary/15 transition-colors">
+                <Camera className="h-5 w-5 text-primary" />
+              </span>
+            )}
             <div className="leading-tight">
               <span className="font-[family-name:var(--font-playfair)] text-lg font-bold block">{business.businessName}</span>
               <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{business.tagline}</span>

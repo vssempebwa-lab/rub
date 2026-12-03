@@ -4,6 +4,7 @@ export const defaultSiteContent: SiteContentMap = {
   business: {
     businessName: 'Rub Shoots',
     tagline: 'Photography Studio',
+    logo: 'https://images.pexels.com/photos/2253870/pexels-photo-2253870.jpeg?auto=compress&cs=tinysrgb&w=600',
     phones: ['+256705500291'],
     emails: ['rubshootsphotography@gmail.com'],
     addressLine1: 'Plot 42, Acacia Avenue',

@@ -241,7 +241,7 @@ export function WebsiteManager() {
               <CardDescription>Contact details, footer, SEO, and social links used across the site.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-3">
                 <FieldGroup label="Business name">
                   <Input value={business.businessName} onChange={(e) => setContent({ ...content, business: { ...business, businessName: e.target.value } })} />
                 </FieldGroup>
@@ -249,6 +249,9 @@ export function WebsiteManager() {
                   <Input value={business.tagline} onChange={(e) => setContent({ ...content, business: { ...business, tagline: e.target.value } })} />
                 </FieldGroup>
               </div>
+              <FieldGroup label="Logo URL (optional)">
+                <Input value={business.logo ?? ''} onChange={(e) => setContent({ ...content, business: { ...business, logo: e.target.value || undefined } })} placeholder="https://..." />
+              </FieldGroup>
               <FieldGroup label="Footer description">
                 <Textarea rows={3} value={business.footerDescription} onChange={(e) => setContent({ ...content, business: { ...business, footerDescription: e.target.value } })} />
               </FieldGroup>
