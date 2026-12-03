@@ -73,11 +73,14 @@ export default function GalleryPage() {
 
   async function loadGallery() {
     setLoading(true);
-    const { data: eventData } = await supabase
-      .from('events')
-      .select('*')
-      .or(`gallery_url.eq.${slug},id.eq.${slug}`)
-      .maybeSingle();
+    const identifier = (slug ?? '').trim();
+    // `id` is a uuid column, so comparing it to a non-uuid slug makes PostgREST
+    // return a 400 for the whole query. Only match on `id` when it can be one.
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier);
+    const eventsQuery = supabase.from('events').select('*');
+    const { data: eventData } = isUuid
+      ? await eventsQuery.eq('id', identifier).maybeSingle()
+      : await eventsQuery.eq('gallery_url', identifier).maybeSingle();
 
     if (eventData) {
       setEvent(eventData);

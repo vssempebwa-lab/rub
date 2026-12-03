@@ -18,6 +18,19 @@ export default function EventGalleryPage() {
   const [loading, setLoading] = useState(true);
   const [photos, setPhotos] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [selectedPhotos, setSelectedPhotos] = useState<Set<string>>(new Set());
+
+  function togglePhotoSelection(photoId: string) {
+    setSelectedPhotos((previous) => {
+      const next = new Set(previous);
+      if (next.has(photoId)) {
+        next.delete(photoId);
+      } else {
+        next.add(photoId);
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!id) return;
