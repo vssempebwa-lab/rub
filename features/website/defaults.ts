@@ -25,6 +25,7 @@ export const defaultSiteContent: SiteContentMap = {
       instagram: '',
       facebook: '',
       twitter: '',
+      whatsapp: 'https://wa.me/256705500291',
     },
   },
   home: {
