@@ -4,8 +4,8 @@ export const defaultSiteContent: SiteContentMap = {
   business: {
     businessName: 'Rub Shoots',
     tagline: 'Photography Studio',
-    phones: ['+256 700 123 456', '+256 772 987 654'],
-    emails: ['hello@rubshoots.com', 'bookings@rubshoots.com'],
+    phones: ['+256705500291'],
+    emails: ['rubshootsphotography@gmail.com'],
     addressLine1: 'Plot 42, Acacia Avenue',
     addressLine2: 'Kololo',
     city: 'Kampala',
@@ -25,6 +25,7 @@ export const defaultSiteContent: SiteContentMap = {
       instagram: '',
       facebook: '',
       twitter: '',
+      whatsapp: 'https://wa.me/256705500291',
     },
   },
   home: {

@@ -6,14 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { MarketingPage } from '@/components/layout/marketing-page';
+import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/hooks/use-toast';
 import { useWebsiteContent } from '@/features/website/hooks/use-website-content';
 import { SocialLinksBar } from '@/features/website/components/social-links';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
 export default function ContactPage() {
   const { content, business } = useWebsiteContent();
   const { contact } = content;
+  const whatsappHref = buildWhatsAppUrl(business.social.whatsapp || business.phones[0]);
   const [form, setForm] = useState({
     client_name: '',
     client_email: '',
@@ -62,8 +65,34 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold mb-1">Phone</h3>
                     {business.phones.map((phone) => (
-                      <p key={phone} className="text-muted-foreground text-sm">{phone}</p>
+                      <a
+                        key={phone}
+                        href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                        className="block text-muted-foreground text-sm transition-colors hover:text-foreground hover:underline"
+                      >
+                        {phone}
+                      </a>
                     ))}
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="h-12 w-12 rounded-xl bg-[#25D366]/10 flex items-center justify-center flex-shrink-0">
+                    <WhatsAppIcon className="h-5 w-5 text-[#25D366]" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">WhatsApp</h3>
+                    <p className="text-muted-foreground text-sm mb-2">Chat directly with our team.</p>
+                    {whatsappHref && (
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1EBE5D]"
+                      >
+                        <WhatsAppIcon className="h-4 w-4" />
+                        Chat on WhatsApp
+                      </a>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
@@ -73,7 +102,13 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold mb-1">Email</h3>
                     {business.emails.map((email) => (
-                      <p key={email} className="text-muted-foreground text-sm">{email}</p>
+                      <a
+                        key={email}
+                        href={`mailto:${email}`}
+                        className="block text-muted-foreground text-sm transition-colors hover:text-foreground hover:underline"
+                      >
+                        {email}
+                      </a>
                     ))}
                   </div>
                 </div>
