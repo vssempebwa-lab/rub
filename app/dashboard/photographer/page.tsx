@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FolderOpen, Image, MessageSquare, Calendar, TrendingUp, ArrowUpRight } from 'lucide-react';
+import { FolderOpen, Image, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
 
@@ -20,17 +20,14 @@ export default function PhotographerDashboard() {
 
   async function loadStats() {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-
       const [
         { count: eventsCount },
         { count: photosCount },
         { data: recentEvents },
       ] = await Promise.all([
-        supabase.from('events').select('*', { count: 'exact', head: true }).eq('photographer_id', session.user.id),
-        supabase.from('photos').select('*', { count: 'exact', head: true }).eq('event_id', session.user.id),
-        supabase.from('events').select('*').eq('photographer_id', session.user.id).order('created_at', { ascending: false }).limit(5),
+        supabase.from('events').select('*', { count: 'exact', head: true }),
+        supabase.from('photos').select('*', { count: 'exact', head: true }),
+        supabase.from('events').select('*').order('created_at', { ascending: false }).limit(5),
       ]);
 
       setStats({
@@ -40,7 +37,7 @@ export default function PhotographerDashboard() {
         recentEvents: recentEvents || [],
       });
     } catch {
-      // Session fetch failed; dashboard will show empty state
+      // Fetch failed; dashboard will show empty state
     }
   }
 
@@ -53,8 +50,10 @@ export default function PhotographerDashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-bold">Photographer Dashboard</h2>
-        <p className="text-muted-foreground">Welcome back! Here is your overview.</p>
+        <div>
+          <h2 className="text-2xl font-bold">Photographer Dashboard</h2>
+          <p className="text-muted-foreground">Welcome back! Here is your overview.</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

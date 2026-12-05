@@ -15,6 +15,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/lib/supabase';
 import { MarketingPage } from '@/components/layout/marketing-page';
 import { toast } from '@/hooks/use-toast';
+import { downloadFromResponse } from '@/lib/download-file';
+import { isGalleryLinkExpired } from '@/lib/gallery-link-expiry';
+import { defaultSiteSettings, fetchSiteSettings } from '@/features/website/site-settings';
+import { resolvePhotoDisplayUrls } from '@/lib/photo-display-url';
 
 type AccessStep = 'register' | 'otp' | 'password' | 'gallery';
 
@@ -22,7 +26,11 @@ interface Photo {
   id: string;
   url: string;
   thumbnail_url: string | null;
+  watermarked_url: string | null;
   filename: string | null;
+  display_url?: string;
+  thumbnail_display_url?: string | null;
+  watermarked_display_url?: string | null;
 }
 
 interface EventData {
@@ -32,6 +40,7 @@ interface EventData {
   cover_image_url: string | null;
   event_date: string | null;
   location: string | null;
+  expiration_date: string | null;
   allow_favorites: boolean;
   allow_downloads: boolean;
   allow_comments: boolean;
@@ -66,10 +75,29 @@ export default function GalleryPage() {
   const [commentForm, setCommentForm] = useState({ author_name: '', content: '' });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [linkExpired, setLinkExpired] = useState(false);
+  const [settings, setSettings] = useState(defaultSiteSettings);
 
   useEffect(() => {
-    if (slug) loadGallery();
+    if (slug) {
+      loadGallery();
+      fetchSiteSettings().then(setSettings);
+    }
   }, [slug]);
+
+  function getPreviewUrl(photo: Photo) {
+    if (settings.featureToggles.watermarkedPreviews && photo.watermarked_url) {
+      return photo.watermarked_display_url || photo.watermarked_url;
+    }
+    return photo.thumbnail_display_url || photo.display_url || photo.thumbnail_url || photo.url;
+  }
+
+  function getDisplayUrl(photo: Photo) {
+    if (settings.featureToggles.watermarkedPreviews && photo.watermarked_url) {
+      return photo.watermarked_display_url || photo.watermarked_url;
+    }
+    return photo.display_url || photo.url;
+  }
 
   async function loadGallery() {
     setLoading(true);
@@ -80,6 +108,13 @@ export default function GalleryPage() {
       .maybeSingle();
 
     if (eventData) {
+      if (isGalleryLinkExpired(eventData.expiration_date)) {
+        setEvent(null);
+        setLinkExpired(true);
+        setLoading(false);
+        return;
+      }
+
       setEvent(eventData);
       if (!eventData.password) setAuthenticated(true);
       if (!eventData.password) setAccessStep('gallery');
@@ -90,7 +125,7 @@ export default function GalleryPage() {
         supabase.from('comments').select('*').eq('event_id', eventData.id).order('created_at', { ascending: false }),
       ]);
 
-      if (photosData) setPhotos(photosData);
+      if (photosData) setPhotos(await resolvePhotoDisplayUrls(photosData));
       if (favData) setFavorites(new Set(favData.map(f => f.photo_id)));
       if (commentsData) setComments(commentsData);
     }
@@ -201,13 +236,19 @@ export default function GalleryPage() {
     return event?.password ? accessStep === 'password' : !event?.password;
   }
 
-  function downloadPhoto(url: string, photoId: string) {
+  async function downloadPhoto(photoId: string) {
     trackDownload(photoId);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = '';
-    a.target = '_blank';
-    a.click();
+    try {
+      const response = await fetch(`/api/gallery/download?photoId=${encodeURIComponent(photoId)}`);
+      const filename = photos.find((photo) => photo.id === photoId)?.filename || 'rub-shoots-photo.jpg';
+      await downloadFromResponse(response, filename);
+    } catch (error) {
+      toast({
+        title: 'Download failed',
+        description: error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      });
+    }
   }
 
   if (loading) {
@@ -223,8 +264,14 @@ export default function GalleryPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <Camera className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h2 className="text-xl font-bold mb-2">Gallery Not Found</h2>
-          <p className="text-muted-foreground">This gallery does not exist or has been removed.</p>
+          <h2 className="text-xl font-bold mb-2">
+            {linkExpired ? 'This gallery link has expired' : 'Gallery Not Found'}
+          </h2>
+          <p className="text-muted-foreground">
+            {linkExpired
+              ? 'Please contact Rub Shoots Photography if you still need your photos.'
+              : 'This gallery does not exist or has been removed.'}
+          </p>
           <Link href="/" className="text-primary hover:underline mt-4 inline-block">Back to Home</Link>
         </div>
       </div>
@@ -329,7 +376,7 @@ export default function GalleryPage() {
                   className="relative aspect-square rounded-lg overflow-hidden group bg-muted"
                 >
                   <img
-                    src={photo.thumbnail_url || photo.url}
+                    src={getPreviewUrl(photo)}
                     alt={photo.filename || ''}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
@@ -361,7 +408,7 @@ export default function GalleryPage() {
               )}
               {event.allow_downloads && (
                 <button
-                  onClick={() => downloadPhoto(visiblePhotos[selectedPhoto].url, visiblePhotos[selectedPhoto].id)}
+                  onClick={() => downloadPhoto(visiblePhotos[selectedPhoto].id)}
                   className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
                 >
                   <Download className="h-5 w-5" />
@@ -386,7 +433,7 @@ export default function GalleryPage() {
               <ChevronLeft className="h-6 w-6" />
             </button>
             <img
-              src={visiblePhotos[selectedPhoto].url}
+              src={getDisplayUrl(visiblePhotos[selectedPhoto])}
               alt=""
               className="max-h-full max-w-full object-contain"
             />

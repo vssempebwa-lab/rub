@@ -1,0 +1,20 @@
+
+> rubshoots@0.1.0 dev
+> next dev -p 3002
+
+  ▲ Next.js 13.5.1
+  - Local:        http://localhost:3002
+  - Environments: .env.local
+
+ ✓ Ready in 39.7s
+ ○ compiling /middleware ...
+ ✓ Compiled /middleware in 3.9s (115 modules)
+ ○ compiling /admin/login/page ...
+admin_login_attempt {
+  email: 'test@rubshoots.com',
+  user_id: '27be98b3-e5db-499d-a96c-52e7aa8e51c2',
+  success: true,
+  reason: null,
+  ip_address: 'unknown',
+  user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0'
+}

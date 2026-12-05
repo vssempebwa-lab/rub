@@ -97,11 +97,15 @@ export type Database = {
           client_id: string | null;
           photographer_id: string | null;
           category_id: string | null;
+          event_type: 'coverage' | 'photoshoot' | null;
+          photoshoot_category: string | null;
           event_date: string | null;
           location: string | null;
           description: string | null;
           cover_image_url: string | null;
+          mobile_cover_image_url: string | null;
           gallery_url: string | null;
+          share_token: string | null;
           qr_code_url: string | null;
           status: 'draft' | 'active' | 'completed' | 'archived';
           password: string | null;
@@ -120,11 +124,15 @@ export type Database = {
           client_id?: string | null;
           photographer_id?: string | null;
           category_id?: string | null;
+          event_type?: 'coverage' | 'photoshoot' | null;
+          photoshoot_category?: string | null;
           event_date?: string | null;
           location?: string | null;
           description?: string | null;
           cover_image_url?: string | null;
+          mobile_cover_image_url?: string | null;
           gallery_url?: string | null;
+          share_token?: string | null;
           qr_code_url?: string | null;
           status?: 'draft' | 'active' | 'completed' | 'archived';
           password?: string | null;
@@ -142,11 +150,15 @@ export type Database = {
           client_id?: string | null;
           photographer_id?: string | null;
           category_id?: string | null;
+          event_type?: 'coverage' | 'photoshoot' | null;
+          photoshoot_category?: string | null;
           event_date?: string | null;
           location?: string | null;
           description?: string | null;
           cover_image_url?: string | null;
+          mobile_cover_image_url?: string | null;
           gallery_url?: string | null;
+          share_token?: string | null;
           qr_code_url?: string | null;
           status?: 'draft' | 'active' | 'completed' | 'archived';
           password?: string | null;
@@ -375,34 +387,68 @@ export type Database = {
       pricing_packages: {
         Row: {
           id: string;
+          category: string;
           name: string;
           tier: string;
           price: number | null;
           description: string | null;
+          duration: string | null;
+          number_of_photographers: string | null;
           features: string[] | null;
+          notes: string | null;
+          cta_label: string | null;
           is_popular: boolean;
           sort_order: number;
           created_at: string;
         };
         Insert: {
           id?: string;
+          category?: string;
           name: string;
           tier: string;
           price?: number | null;
           description?: string | null;
+          duration?: string | null;
+          number_of_photographers?: string | null;
           features?: string[] | null;
+          notes?: string | null;
+          cta_label?: string | null;
           is_popular?: boolean;
           sort_order?: number;
           created_at?: string;
         };
         Update: {
+          category?: string;
           name?: string;
           tier?: string;
           price?: number | null;
           description?: string | null;
+          duration?: string | null;
+          number_of_photographers?: string | null;
           features?: string[] | null;
+          notes?: string | null;
+          cta_label?: string | null;
           is_popular?: boolean;
           sort_order?: number;
+        };
+      };
+      site_settings: {
+        Row: {
+          key: string;
+          value: Record<string, unknown>;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          key: string;
+          value?: Record<string, unknown>;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          value?: Record<string, unknown>;
+          updated_at?: string;
+          updated_by?: string | null;
         };
       };
       site_content: {
@@ -427,7 +473,9 @@ export type Database = {
           name: string;
           role: string;
           image_url: string | null;
+          photo_url: string | null;
           bio: string | null;
+          social_links: Record<string, string> | null;
           sort_order: number;
           is_active: boolean;
           created_at: string;
@@ -437,7 +485,9 @@ export type Database = {
           name: string;
           role: string;
           image_url?: string | null;
+          photo_url?: string | null;
           bio?: string | null;
+          social_links?: Record<string, string> | null;
           sort_order?: number;
           is_active?: boolean;
         };
@@ -445,7 +495,9 @@ export type Database = {
           name?: string;
           role?: string;
           image_url?: string | null;
+          photo_url?: string | null;
           bio?: string | null;
+          social_links?: Record<string, string> | null;
           sort_order?: number;
           is_active?: boolean;
         };
