@@ -1,0 +1,11 @@
+
+> rubshoots@0.1.0 dev
+> next dev
+
+   next-swc build: wasm build @next/swc-wasm-web
+  ▲ Next.js 13.5.1
+  - Local:        http://localhost:3001
+  - Environments: .env.local
+
+ ✓ Ready in 6.2s
+ ○ compiling /page ...
