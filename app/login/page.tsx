@@ -119,12 +119,12 @@ export default function LoginPage() {
           </Link>
         </div>
         <div className="relative z-10 max-w-md">
-          <p className="text-xs uppercase tracking-[0.25em] text-white/70 mb-3">Photographer workspace</p>
+          <p className="text-xs uppercase tracking-[0.25em] text-white/70 mb-3">Client & team portal</p>
           <h1 className="font-[family-name:var(--font-playfair)] text-4xl font-bold mb-4 leading-tight">
             Your galleries, bookings, and workspace, separate from our public site.
           </h1>
           <p className="text-white/80 text-sm leading-relaxed">
-            Sign in to manage events, upload photos, and review bookings. Visitors browsing our portfolio stay on the public website.
+            Sign in to manage events, upload photos, review bookings, or access your private galleries. Visitors browsing our portfolio stay on the public website.
           </p>
         </div>
         <Link href="/" className="relative z-10 inline-flex items-center gap-2 text-sm text-white/80 hover:text-white transition-colors">
@@ -147,7 +147,7 @@ export default function LoginPage() {
             <h2 className="text-2xl font-bold mb-2">{isLogin ? 'Sign in to workspace' : 'Create your account'}</h2>
             <p className="text-sm text-muted-foreground">
               {isLogin
-                ? 'For photographers, not the public marketing site.'
+                ? 'For clients, photographers, and admins, not the public marketing site.'
                 : 'Register as a photographer to access your workspace.'}
             </p>
           </div>

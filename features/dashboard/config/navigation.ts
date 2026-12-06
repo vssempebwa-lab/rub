@@ -2,6 +2,9 @@ import {
   LayoutDashboard,
   Image as ImageIcon,
   FolderOpen,
+  Heart,
+  Download,
+  Calendar,
   MessageSquare,
   RefreshCw,
   UserCircle,
@@ -28,6 +31,7 @@ export function getDashboardPageTitle(pathname: string): string {
 export const roleLabels: Record<UserRole, string> = {
   admin: 'Admin workspace',
   photographer: 'Photographer workspace',
+  client: 'Client portal',
 };
 
 export const dashboardNavigation: Record<UserRole, NavItem[]> = {
@@ -47,5 +51,13 @@ export const dashboardNavigation: Record<UserRole, NavItem[]> = {
     { label: 'Galleries', href: '/dashboard/photographer/galleries', icon: ImageIcon },
     { label: 'Messages', href: '/dashboard/photographer/messages', icon: MessageSquare },
     { label: 'Profile', href: '/dashboard/photographer/profile', icon: UserCircle },
+  ],
+  client: [
+    { label: 'Dashboard', href: '/dashboard/client', icon: LayoutDashboard },
+    { label: 'My Galleries', href: '/dashboard/client/galleries', icon: ImageIcon },
+    { label: 'Favorites', href: '/dashboard/client/favorites', icon: Heart },
+    { label: 'Downloads', href: '/dashboard/client/downloads', icon: Download },
+    { label: 'Bookings', href: '/dashboard/client/bookings', icon: Calendar },
+    { label: 'Profile', href: '/dashboard/client/profile', icon: UserCircle },
   ],
 };

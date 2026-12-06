@@ -32,7 +32,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { profile, loading, signOut, role } = useAuth({ redirectTo: '/login' });
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const fallbackRole: UserRole = role === 'admin' ? 'admin' : 'photographer';
+  const fallbackRole: UserRole = role === 'admin' || role === 'client' ? role : 'photographer';
   const currentNav = dashboardNavigation[fallbackRole];
   const dashboardHome = getDashboardPath(role);
   const pageTitle = getDashboardPageTitle(pathname);

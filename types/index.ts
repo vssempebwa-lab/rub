@@ -2,7 +2,7 @@ import type { Database } from './database';
 
 export type { Database } from './database';
 
-export type UserRole = 'admin' | 'photographer';
+export type UserRole = 'admin' | 'photographer' | 'client';
 
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 

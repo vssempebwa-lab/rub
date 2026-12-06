@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { redirect } from 'next/navigation';
+import { RoleGate } from '@/features/auth/components/role-gate';
 
-export default function ClientWorkspaceRedirectLayout({ children }: { children: ReactNode }) {
-  redirect('/dashboard/photographer');
+export default function ClientPortalLayout({ children }: { children: ReactNode }) {
+  return <RoleGate allow={['client', 'admin']}>{children}</RoleGate>;
 }

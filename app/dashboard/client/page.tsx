@@ -26,14 +26,25 @@ export default function ClientDashboard() {
 
   async function loadData() {
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      // Case-insensitive exact match: escape LIKE wildcards so "_" in an email matches only "_".
+      const email = (user.email ?? '').replace(/[\\%_]/g, (c) => `\\${c}`);
+
+      // Only this client's own galleries and activity. Drafts aren't shared with clients yet.
       const [
         { data: eventsData },
         { count: favCount },
         { count: dlCount },
       ] = await Promise.all([
-        supabase.from('events').select('*').order('created_at', { ascending: false }),
-        supabase.from('favorites').select('*', { count: 'exact', head: true }),
-        supabase.from('downloads').select('*', { count: 'exact', head: true }),
+        supabase
+          .from('events')
+          .select('*')
+          .eq('client_id', user.id)
+          .neq('status', 'draft')
+          .order('created_at', { ascending: false }),
+        supabase.from('favorites').select('*', { count: 'exact', head: true }).ilike('client_email', email),
+        supabase.from('downloads').select('*', { count: 'exact', head: true }).ilike('downloader_email', email),
       ]);
 
       if (eventsData) setMyEvents(eventsData);

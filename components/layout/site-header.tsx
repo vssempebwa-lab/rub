@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Camera, Menu, X } from 'lucide-react';
+import { Camera, LogIn, Menu, X } from 'lucide-react';
 import { useWebsiteContent } from '@/features/website/hooks/use-website-content';
 import { defaultSiteSettings, fetchSiteSettings } from '@/features/website/site-settings';
+import { useSession } from '@/features/auth/hooks/use-session';
+import { getDashboardPath } from '@/features/auth/utils/dashboard-path';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -29,6 +31,9 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
   const { business } = useWebsiteContent();
   const [settings, setSettings] = useState(defaultSiteSettings);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, role } = useSession();
+  // Signed-in users go straight to their own workspace; everyone else to the sign-in page.
+  const portalHref = isAuthenticated ? getDashboardPath(role) : '/login';
 
   const closeMobile = () => setMobileMenuOpen(false);
   const brandName = business.businessName.toLowerCase().includes('photography')
@@ -85,6 +90,13 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
                   {link.label}
                 </Link>
               ))}
+              <Link
+                href={portalHref}
+                className="ml-2 inline-flex items-center gap-1.5 rounded-md border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <LogIn className="h-4 w-4" />
+                Client Portal
+              </Link>
             </nav>
           )}
 
@@ -116,6 +128,16 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
               {link.label}
             </Link>
           ))}
+          {showNav && (
+            <Link
+              href={portalHref}
+              className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-primary"
+              onClick={closeMobile}
+            >
+              <LogIn className="h-4 w-4" />
+              Client Portal
+            </Link>
+          )}
           {extraActions && <div className="pt-3 mt-2 border-t space-y-2">{extraActions}</div>}
         </div>
       )}
