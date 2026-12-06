@@ -5,7 +5,9 @@ import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { PackageSelect } from '@/components/booking/package-select';
 import { MarketingPage } from '@/components/layout/marketing-page';
+import { PageHero } from '@/components/layout/page-hero';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/hooks/use-toast';
@@ -23,6 +25,8 @@ export default function ContactPage() {
     client_name: '',
     client_email: '',
     client_phone: '',
+    event_type: '',
+    package_name: '',
     message: '',
   });
 
@@ -36,30 +40,25 @@ export default function ContactPage() {
       client_name: form.client_name,
       client_email: form.client_email,
       client_phone: form.client_phone || null,
+      event_type: form.event_type || null,
+      package_name: form.package_name || null,
       message: form.message || null,
     }]);
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } else {
       toast({ title: 'Message Sent', description: 'We will get back to you soon!' });
-      setForm({ client_name: '', client_email: '', client_phone: '', message: '' });
+      setForm({ client_name: '', client_email: '', client_phone: '', event_type: '', package_name: '', message: '' });
     }
   }
 
   return (
     <MarketingPage>
 
-      <section className="py-20 lg:py-28 bg-muted/20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h1 className="font-[family-name:var(--font-playfair)] text-4xl md:text-6xl font-bold mb-6">{contact.hero.title}</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            {contact.hero.subtitle}
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Contact" title={contact.hero.title} subtitle={contact.hero.subtitle} />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-pad">
+        <div className="page-container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
             <div>
               <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold mb-8">Contact Information</h2>
@@ -148,7 +147,7 @@ export default function ContactPage() {
             </div>
 
             {settings.featureToggles.bookingInquiryForm && (
-            <div className="bg-card border rounded-xl p-8">
+            <div className="surface-card p-8">
               <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold mb-6">Send a Message</h2>
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -161,9 +160,19 @@ export default function ContactPage() {
                     <Input type="email" placeholder="your@email.com" value={form.client_email} onChange={e => setForm({ ...form, client_email: e.target.value })} required />
                   </div>
                 </div>
-                <div>
-                  <label className="text-sm font-medium mb-1.5 block">Phone</label>
-                  <Input placeholder="+256..." value={form.client_phone} onChange={e => setForm({ ...form, client_phone: e.target.value })} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">Phone</label>
+                    <Input placeholder="+256..." value={form.client_phone} onChange={e => setForm({ ...form, client_phone: e.target.value })} />
+                  </div>
+                  <div>
+                    <label htmlFor="contact-package" className="text-sm font-medium mb-1.5 block">Package <span className="font-normal text-muted-foreground">(optional)</span></label>
+                    <PackageSelect
+                      id="contact-package"
+                      value={form.package_name}
+                      onChange={(value, option) => setForm({ ...form, package_name: value, event_type: option?.eventType ?? '' })}
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1.5 block">Message</label>

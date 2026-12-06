@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getServerSupabase } from '@/lib/gallery-access';
+import { cookies } from 'next/headers';
+import { getServerSupabase, isGalleryLinkExpired } from '@/lib/gallery-access';
+import { unlockCookieName, unlockCookieValue } from '@/lib/gallery-unlock';
 import { fetchPhotoBytes } from '@/lib/photo-download-server';
 
 function safeFilename(value: string | null, fallback: string) {
@@ -13,7 +15,7 @@ export async function GET(request: Request) {
   const supabase = getServerSupabase(true);
   const { data: photo, error } = await supabase
     .from('photos')
-    .select('id,url,filename,mime_type,event_id,events(allow_downloads,is_public,status)')
+    .select('id,url,filename,mime_type,event_id,events!photos_event_id_fkey(allow_downloads,is_public,status,password,expiration_date)')
     .eq('id', photoId)
     .single();
 
@@ -25,6 +27,16 @@ export async function GET(request: Request) {
   }
   if (!event.is_public && event.status !== 'active') {
     return NextResponse.json({ error: 'Gallery not available.' }, { status: 403 });
+  }
+  if (isGalleryLinkExpired(event.expiration_date)) {
+    return NextResponse.json({ error: 'This gallery link has expired.' }, { status: 403 });
+  }
+  // Password-protected galleries: only visitors who unlocked this gallery may download.
+  if (event.password) {
+    const cookie = cookies().get(unlockCookieName(photo.event_id))?.value;
+    if (cookie !== unlockCookieValue(photo.event_id, event.password)) {
+      return NextResponse.json({ error: 'Unlock this gallery to download photos.' }, { status: 403 });
+    }
   }
 
   const file = await fetchPhotoBytes(photo.url);

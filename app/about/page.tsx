@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarketingPage } from '@/components/layout/marketing-page';
+import { PageHero } from '@/components/layout/page-hero';
 import { useWebsiteContent } from '@/features/website/hooks/use-website-content';
 import { getIcon } from '@/features/website/utils/icon-map';
 
@@ -15,26 +16,10 @@ export default function AboutPage() {
   return (
     <MarketingPage>
 
-      <section className="relative py-24 lg:py-32 overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={about.hero.imageUrl}
-            alt="About"
-            fill
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-black/60" />
-        </div>
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center text-white">
-          <h1 className="font-[family-name:var(--font-playfair)] text-4xl md:text-6xl font-bold mb-6">{about.hero.title}</h1>
-          <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto">
-            {about.hero.subtitle}
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="About us" title={about.hero.title} subtitle={about.hero.subtitle} imageUrl={about.hero.imageUrl} imageAlt="About Rub Shoots" />
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-pad">
+        <div className="page-container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
               <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl font-bold mb-6">{about.story.title}</h2>
@@ -67,14 +52,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-20 bg-muted/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-pad bg-accent/60">
+        <div className="page-container">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div className="bg-card border rounded-xl p-8">
+            <div className="surface-card p-8">
               <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold mb-4">{about.mission.title}</h3>
               <p className="text-muted-foreground leading-relaxed">{about.mission.content}</p>
             </div>
-            <div className="bg-card border rounded-xl p-8">
+            <div className="surface-card p-8">
               <h3 className="font-[family-name:var(--font-playfair)] text-2xl font-bold mb-4">{about.vision.title}</h3>
               <p className="text-muted-foreground leading-relaxed">{about.vision.content}</p>
             </div>
@@ -82,8 +67,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-pad">
+        <div className="page-container">
           <div className="text-center mb-16">
             <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl font-bold mb-4">{about.teamSection.title}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">{about.teamSection.subtitle}</p>

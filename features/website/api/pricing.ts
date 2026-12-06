@@ -1,12 +1,15 @@
 import { supabase } from '@/lib/supabase';
 import {
-  eventPricing as fallbackEventPricing,
-  photoshootPricing as fallbackPhotoshootPricing,
-  type EventPricingContext,
+  fallbackPricingGroups,
+  slugify,
   type EventPricingTier,
-  type PhotoshootPricingItem,
+  type PricingGroup,
+  type ServicePricing,
 } from '@/lib/pricing-data';
 import type { PricingPackage as PricingPackageRow } from '@/types';
+
+const OTHER_GROUP = 'More packages';
+const TIER_RANK: Record<string, number> = { silver: 0, gold: 1, premium: 2, platinum: 2, custom: 3 };
 
 function toTierName(tier: string): EventPricingTier['tier'] {
   if (tier === 'gold') return 'Gold';
@@ -14,7 +17,7 @@ function toTierName(tier: string): EventPricingTier['tier'] {
   return 'Silver';
 }
 
-function toEventTier(pkg: PricingPackageRow): EventPricingTier {
+function toTier(pkg: PricingPackageRow): EventPricingTier {
   return {
     tier: toTierName(pkg.tier),
     name: pkg.name,
@@ -28,55 +31,69 @@ function toEventTier(pkg: PricingPackageRow): EventPricingTier {
   };
 }
 
-function slugify(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-}
+type ServiceRow = { name: string; description: string | null; sort_order: number | null; category_id: string | null };
+type CategoryRow = { id: string; name: string; sort_order: number | null };
 
-export async function fetchPublicPricing(): Promise<{
-  eventPricing: EventPricingContext[];
-  photoshootPricing: PhotoshootPricingItem[];
-}> {
-  const { data, error } = await supabase
-    .from('pricing_packages')
-    .select('*')
-    .order('sort_order');
+/**
+ * Pricing grouped the same way as the Services page. Each package's "category" is the name of
+ * the service it prices (e.g. "Wedding"); the service's own category supplies the group
+ * (e.g. "Ceremonies"). A package whose name contains a service name ("Introduction & Wedding")
+ * joins that service's group; one naming a group directly lands in that group; anything else is
+ * listed under "More packages" so nothing an admin adds is ever hidden.
+ */
+export async function fetchPublicPricing(): Promise<PricingGroup[]> {
+  const [packagesResult, servicesResult, categoriesResult] = await Promise.all([
+    supabase.from('pricing_packages').select('*').order('sort_order'),
+    supabase.from('services').select('name, description, sort_order, category_id').order('sort_order'),
+    supabase.from('categories').select('id, name, sort_order').order('sort_order'),
+  ]);
 
-  if (error || !data?.length) {
-    return {
-      eventPricing: [...fallbackEventPricing],
-      photoshootPricing: [...fallbackPhotoshootPricing],
-    };
+  const packages = (packagesResult.data ?? []) as PricingPackageRow[];
+  if (packagesResult.error || !packages.length) return [...fallbackPricingGroups];
+
+  const services = (servicesResult.data ?? []) as ServiceRow[];
+  const categories = (categoriesResult.data ?? []) as CategoryRow[];
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const categoryByName = new Map(categories.map((category) => [category.name.toLowerCase(), category]));
+  const serviceByName = new Map(services.map((service) => [service.name.toLowerCase(), service]));
+
+  // group name -> service name -> packages, in first-seen order
+  const grouped = new Map<string, Map<string, PricingPackageRow[]>>();
+  for (const pkg of packages) {
+    const serviceName = pkg.category?.trim() || OTHER_GROUP;
+    const key = serviceName.toLowerCase();
+    // A combined package such as "Introduction & Wedding" sits with the service it names.
+    const service =
+      serviceByName.get(key) ?? services.find((candidate) => key.includes(candidate.name.toLowerCase()));
+    const groupName =
+      (service?.category_id && categoryById.get(service.category_id)?.name) ||
+      categoryByName.get(serviceName.toLowerCase())?.name ||
+      OTHER_GROUP;
+    const servicesInGroup = grouped.get(groupName) ?? new Map<string, PricingPackageRow[]>();
+    servicesInGroup.set(serviceName, [...(servicesInGroup.get(serviceName) ?? []), pkg]);
+    grouped.set(groupName, servicesInGroup);
   }
 
-  const rows = data as PricingPackageRow[];
-  const eventGroups = rows.filter((pkg) => pkg.category !== 'Photoshoots');
-  const photoshoots = rows.filter((pkg) => pkg.category === 'Photoshoots');
-  const grouped = new Map<string, PricingPackageRow[]>();
+  const groupRank = (name: string) => categoryByName.get(name.toLowerCase())?.sort_order ?? Number.MAX_SAFE_INTEGER;
+  const serviceRank = (name: string) => serviceByName.get(name.toLowerCase())?.sort_order ?? Number.MAX_SAFE_INTEGER;
 
-  for (const pkg of eventGroups) {
-    const category = pkg.category || 'Events';
-    grouped.set(category, [...(grouped.get(category) ?? []), pkg]);
-  }
-
-  return {
-    eventPricing: Array.from(grouped.entries()).map(([category, packages]) => ({
-      id: slugify(category),
-      name: category,
-      category: 'event',
-      description: `${category} coverage packages managed from Site Customization.`,
-      tiers: packages.map(toEventTier),
-    })),
-    photoshootPricing: photoshoots.map((pkg) => ({
-      id: pkg.id,
-      category: 'photoshoot',
-      shootType: pkg.description || pkg.category,
-      name: pkg.name,
-      price: pkg.price,
-      duration: pkg.duration || 'To confirm',
-      numberOfPhotographers: pkg.number_of_photographers || 'To confirm',
-      deliverables: pkg.features ?? [],
-      notes: pkg.notes ?? undefined,
-      ctaLabel: pkg.cta_label ?? undefined,
-    })),
-  };
+  return Array.from(grouped.entries())
+    .sort(([a], [b]) => groupRank(a) - groupRank(b))
+    .map(([groupName, servicesInGroup]) => ({
+      id: slugify(groupName),
+      name: groupName,
+      services: Array.from(servicesInGroup.entries())
+        .sort(([a], [b]) => serviceRank(a) - serviceRank(b))
+        .map(([serviceName, rows]): ServicePricing => ({
+          id: slugify(serviceName),
+          name: serviceName,
+          description:
+            serviceByName.get(serviceName.toLowerCase())?.description ||
+            rows.find((row) => row.description)?.description ||
+            `Silver, Gold and Platinum ${serviceName.toLowerCase()} packages.`,
+          tiers: [...rows]
+            .sort((a, b) => (TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9) || (a.sort_order ?? 0) - (b.sort_order ?? 0))
+            .map(toTier),
+        })),
+    }));
 }

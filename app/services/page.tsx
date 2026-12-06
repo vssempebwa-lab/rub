@@ -5,9 +5,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { MarketingPage } from '@/components/layout/marketing-page';
+import { PageHero } from '@/components/layout/page-hero';
 import { supabase } from '@/lib/supabase';
+import { slugify } from '@/lib/pricing-data';
 import { useWebsiteContent } from '@/features/website/hooks/use-website-content';
 
 interface Service {
@@ -56,32 +57,21 @@ export default function ServicesPage() {
     <MarketingPage>
 
       {/* Hero */}
-      <section className="relative py-20 lg:py-28 overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={servicesContent.hero.imageUrl}
-            alt="Services"
-            fill
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-black/60" />
-        </div>
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center text-white">
-          <Badge className="mb-6 bg-white/20 text-white border-white/30">{servicesContent.hero.badge}</Badge>
-          <h1 className="font-[family-name:var(--font-playfair)] text-4xl md:text-6xl font-bold mb-6">{servicesContent.hero.title}</h1>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">
-            {servicesContent.hero.subtitle}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={servicesContent.hero.badge}
+        title={servicesContent.hero.title}
+        subtitle={servicesContent.hero.subtitle}
+        imageUrl={servicesContent.hero.imageUrl}
+        imageAlt="Services"
+      />
 
       {/* Category Filter */}
       <section className="py-10 border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="page-container">
           <div className="flex flex-wrap gap-3 justify-center">
             <button
               onClick={() => setActiveCategory('all')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${activeCategory === 'all' ? 'bg-primary text-white' : 'bg-muted hover:bg-muted/80'}`}
+              className={`pill ${activeCategory === 'all' ? 'pill-active' : ''}`}
             >
               All Services
             </button>
@@ -89,7 +79,7 @@ export default function ServicesPage() {
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${activeCategory === cat.id ? 'bg-primary text-white' : 'bg-muted hover:bg-muted/80'}`}
+                className={`pill ${activeCategory === cat.id ? 'pill-active' : ''}`}
               >
                 {cat.name}
               </button>
@@ -99,11 +89,11 @@ export default function ServicesPage() {
       </section>
 
       {/* Services Grid */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-pad">
+        <div className="page-container">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredServices.map((service) => (
-              <div key={service.id} className="bg-card border rounded-xl overflow-hidden group hover:shadow-lg transition-shadow">
+              <div key={service.id} className="surface-card surface-card-hover overflow-hidden group">
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={service.image_url || 'https://images.pexels.com/photos/1547813/pexels-photo-1547813.jpeg?auto=compress&cs=tinysrgb&w=600'}
@@ -132,9 +122,9 @@ export default function ServicesPage() {
                         <span className="font-semibold">{business.currencyCode} {service.starting_price.toLocaleString()}</span>
                       </div>
                     )}
-                    <Link href="/pricing">
+                    <Link href={`/pricing?service=${slugify(service.name)}`}>
                       <Button variant="ghost" size="sm" className="text-primary">
-                        Learn More <ArrowRight className="ml-1 h-3 w-3" />
+                        See packages <ArrowRight className="ml-1 h-3 w-3" />
                       </Button>
                     </Link>
                   </div>
@@ -151,8 +141,8 @@ export default function ServicesPage() {
       </section>
 
       {/* Process */}
-      <section className="py-20 bg-muted/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-pad bg-accent/60">
+        <div className="page-container">
           <div className="text-center mb-16">
             <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl font-bold mb-4">{servicesContent.howItWorks.title}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">{servicesContent.howItWorks.subtitle}</p>

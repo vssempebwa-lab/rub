@@ -363,6 +363,8 @@ export type Database = {
           rating: number;
           image_url: string | null;
           is_featured: boolean;
+          status: 'pending' | 'approved' | 'hidden';
+          service_name: string | null;
           created_at: string;
         };
         Insert: {
@@ -373,6 +375,8 @@ export type Database = {
           rating: number;
           image_url?: string | null;
           is_featured?: boolean;
+          status?: 'pending' | 'approved' | 'hidden';
+          service_name?: string | null;
           created_at?: string;
         };
         Update: {
@@ -382,6 +386,8 @@ export type Database = {
           rating?: number;
           image_url?: string | null;
           is_featured?: boolean;
+          status?: 'pending' | 'approved' | 'hidden';
+          service_name?: string | null;
         };
       };
       pricing_packages: {

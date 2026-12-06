@@ -17,6 +17,7 @@ const NAV_LINKS = [
   { label: 'Services', href: '/services' },
   { label: 'Portfolio', href: '/portfolio' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Reviews', href: '/reviews' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -31,114 +32,151 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
   const { business } = useWebsiteContent();
   const [settings, setSettings] = useState(defaultSiteSettings);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { isAuthenticated, role } = useSession();
   // Signed-in users go straight to their own workspace; everyone else to the sign-in page.
   const portalHref = isAuthenticated ? getDashboardPath(role) : '/login';
 
   const closeMobile = () => setMobileMenuOpen(false);
-  const brandName = business.businessName.toLowerCase().includes('photography')
-    ? business.businessName
-    : `${business.businessName} Photography`;
-  const logoUrl = settings.branding.logoUrl || '/logo.png';
+  // The tagline line underneath carries "Photography", so the wordmark stays short and never truncates.
+  const wordmark = business.businessName.replace(/\s*photography\s*$/i, '') || business.businessName;
+  const logoUrl = settings.branding.logoUrl || '/logo-mark.png';
 
   useEffect(() => {
     fetchSiteSettings().then(setSettings);
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // On the home page the header floats over the dark hero photo until the visitor scrolls.
+  const overHero = fixed && !scrolled && !mobileMenuOpen;
+
+  const shellClass = overHero
+    ? 'border-transparent bg-transparent text-white'
+    : 'border-border/60 bg-background/80 text-foreground shadow-[0_1px_0_hsl(var(--foreground)/0.03)] backdrop-blur-xl';
+
+  const linkClass = (active: boolean) =>
+    overHero
+      ? `${active ? 'text-white' : 'text-white/75 hover:text-white'}`
+      : `${active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`;
+
   return (
     <header
-      className={`${fixed ? 'fixed top-0 left-0 right-0 z-50' : 'sticky top-0 z-40'} marketing-header border-b border-border/60 bg-background/90 backdrop-blur-md`}
+      className={`${fixed ? 'fixed inset-x-0 top-0 z-50' : 'sticky top-0 z-40'} marketing-header border-b transition-[background-color,border-color,color,box-shadow] duration-300 ${shellClass}`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-20 py-3 lg:min-h-24">
-          <Link href="/" className="flex min-w-0 items-center gap-0 group">
+      <div className="page-container">
+        <div className={`flex items-center justify-between gap-6 transition-[height] duration-300 ${scrolled ? 'h-16' : 'h-20'}`}>
+          <Link href="/" aria-label={`${business.businessName} home`} className="group flex min-w-0 items-center gap-3">
             {logoUrl ? (
-              <span className="flex h-16 w-28 shrink-0 items-center justify-start overflow-hidden sm:h-20 sm:w-36 lg:h-24 lg:w-44">
-                <Image
-                  src={logoUrl}
-                  alt={`${business.businessName} logo`}
-                  width={220}
-                  height={220}
-                  className="h-full w-full object-contain object-left"
-                  priority={fixed}
-                />
-              </span>
+              <Image
+                src={logoUrl}
+                alt=""
+                width={96}
+                height={96}
+                className={`shrink-0 rounded-full object-contain shadow-[0_2px_10px_rgba(4,29,76,0.25)] transition-[width,height] duration-300 group-hover:shadow-[0_4px_16px_rgba(4,29,76,0.35)] ${
+                  scrolled ? 'h-10 w-10' : 'h-12 w-12'
+                }`}
+                priority={fixed}
+              />
             ) : (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 group-hover:bg-primary/15 transition-colors lg:h-12 lg:w-12">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
                 <Camera className="h-5 w-5 text-primary" />
               </span>
             )}
-            <div className="min-w-0 -ml-1 sm:-ml-2">
-              <span className="font-[family-name:var(--font-playfair)] text-lg font-bold block truncate lg:text-xl">
-                {brandName}
+            <span className="min-w-0 leading-none">
+              <span className="font-display block truncate text-xl tracking-tight sm:text-[1.4rem]">{wordmark}</span>
+              <span className={`mt-1.5 block truncate text-[10px] font-semibold uppercase tracking-[0.3em] ${overHero ? 'text-white/70' : 'text-muted-foreground'}`}>
+                {business.tagline}
               </span>
-            </div>
+            </span>
           </Link>
 
           {showNav && (
-            <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    pathname === link.href
-                      ? 'bg-primary/10 text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+              {NAV_LINKS.map((link) => {
+                const active = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative py-2 text-sm font-medium transition-colors ${linkClass(active)} after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 ${
+                      active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+
+          <div className="flex items-center gap-2">
+            {showNav && (
               <Link
                 href={portalHref}
-                className="ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-primary/40 px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors lg:inline-flex ${
+                  overHero
+                    ? 'text-white/80 ring-1 ring-white/30 hover:bg-white/10 hover:text-white'
+                    : 'text-muted-foreground ring-1 ring-border hover:text-foreground hover:ring-primary/40'
+                }`}
               >
                 <LogIn className="h-3.5 w-3.5" />
                 Sign in
               </Link>
-            </nav>
-          )}
-
-          {extraActions && <div className="hidden lg:flex items-center gap-2">{extraActions}</div>}
-
-          <button
-            type="button"
-            className="lg:hidden p-2 -mr-2 rounded-md hover:bg-muted"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+            )}
+            {extraActions && (
+              <div className="hidden items-center gap-2 lg:flex [&_button]:rounded-full [&_button]:px-5 [&_button]:shadow-soft">
+                {extraActions}
+              </div>
+            )}
+            <button
+              type="button"
+              className={`-mr-2 rounded-full p-2 transition-colors lg:hidden ${overHero ? 'hover:bg-white/10' : 'hover:bg-muted'}`}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t bg-background px-4 py-4 space-y-1">
-          {showNav && NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`block rounded-md px-3 py-2.5 text-sm font-medium ${
-                pathname === link.href ? 'bg-primary/10 text-foreground' : 'text-muted-foreground'
-              }`}
-              onClick={closeMobile}
-            >
-              {link.label}
-            </Link>
-          ))}
-          {showNav && (
-            <Link
-              href={portalHref}
-              className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-primary"
-              onClick={closeMobile}
-            >
-              <LogIn className="h-4 w-4" />
-              Sign in
-            </Link>
-          )}
-          {extraActions && <div className="pt-3 mt-2 border-t space-y-2">{extraActions}</div>}
+        <div className="animate-fade-up border-t bg-background/95 backdrop-blur-xl lg:hidden">
+          <div className="page-container space-y-1 py-5">
+            {showNav && NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`block rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                  pathname === link.href ? 'bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-muted'
+                }`}
+                onClick={closeMobile}
+              >
+                {link.label}
+              </Link>
+            ))}
+            {showNav && (
+              <Link
+                href={portalHref}
+                className="flex items-center gap-2 rounded-xl px-4 py-3 text-base font-medium text-primary hover:bg-muted"
+                onClick={closeMobile}
+              >
+                <LogIn className="h-4 w-4" />
+                Sign in
+              </Link>
+            )}
+            {extraActions && (
+              <div className="mt-3 border-t pt-4 [&_button]:w-full [&_button]:rounded-full">{extraActions}</div>
+            )}
+          </div>
         </div>
       )}
     </header>

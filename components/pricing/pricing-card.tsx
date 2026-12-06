@@ -12,6 +12,8 @@ type PricingCardProps = {
   eyebrow?: string;
   featured?: boolean;
   compact?: boolean;
+  /** Value pre-selected in the booking form's package dropdown. */
+  bookingPackage?: string;
 };
 
 const currencyFormatter = new Intl.NumberFormat('en-UG', {
@@ -25,20 +27,21 @@ export function PricingCard({
   eyebrow,
   featured = false,
   compact = false,
+  bookingPackage,
 }: PricingCardProps) {
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col rounded-lg border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-within:-translate-y-1 focus-within:shadow-xl',
+        'group relative flex h-full flex-col rounded-2xl border bg-card p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift focus-within:-translate-y-1 focus-within:shadow-lift',
         featured
-          ? 'border-orange-500 shadow-orange-950/10 ring-1 ring-orange-500/25'
+          ? 'border-primary/60 shadow-lift ring-1 ring-primary/25'
           : 'border-border',
         compact ? 'p-5' : 'lg:p-7'
       )}
     >
       {featured && (
         <div className="absolute -top-3 left-6">
-          <Badge className="border-orange-500 bg-orange-600 text-white shadow-sm">
+          <Badge className="rounded-full border-primary bg-primary px-3 text-primary-foreground shadow-soft">
             Most Popular
           </Badge>
         </div>
@@ -46,7 +49,7 @@ export function PricingCard({
 
       <div className="space-y-4">
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-700">
+          <p className="eyebrow">
             {eyebrow}
           </p>
         )}
@@ -56,9 +59,9 @@ export function PricingCard({
           </h3>
           <div className="mt-4">
             {packageItem.price === null ? (
-              <p className="text-2xl font-bold text-orange-700">TODO: confirm price</p>
+              <p className="font-display text-3xl text-foreground">Price on request</p>
             ) : (
-              <p className="text-3xl font-bold text-foreground">
+              <p className="font-display text-4xl text-foreground">
                 {currencyFormatter.format(packageItem.price)}
               </p>
             )}
@@ -66,13 +69,13 @@ export function PricingCard({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 rounded-md border border-orange-200/70 bg-orange-50/70 p-4 text-sm text-stone-800">
+      <div className="mt-5 grid gap-3 rounded-xl border border-primary/15 bg-accent/60 p-4 text-sm text-foreground/80">
         <div className="flex items-start gap-2">
-          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" aria-hidden="true" />
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>{packageItem.duration}</span>
         </div>
         <div className="flex items-start gap-2">
-          <Users className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" aria-hidden="true" />
+          <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>{packageItem.numberOfPhotographers}</span>
         </div>
       </div>
@@ -80,25 +83,25 @@ export function PricingCard({
       <ul className="mt-6 flex-1 space-y-3">
         {packageItem.deliverables.map((deliverable) => (
           <li key={deliverable} className="flex items-start gap-3 text-sm text-muted-foreground">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" aria-hidden="true" />
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>{deliverable}</span>
           </li>
         ))}
       </ul>
 
       {packageItem.notes && (
-        <p className="mt-6 rounded-md bg-muted px-4 py-3 text-xs leading-5 text-muted-foreground">
+        <p className="mt-6 rounded-xl bg-muted px-4 py-3 text-xs leading-5 text-muted-foreground">
           {packageItem.notes}
         </p>
       )}
 
       <BookSessionDialog
-        defaultEventType={packageItem.name}
+        defaultPackage={bookingPackage}
         trigger={
           <Button
             className={cn(
-              'mt-6 w-full bg-orange-600 text-white hover:bg-orange-700',
-              featured && 'bg-red-700 hover:bg-red-800'
+              'mt-6 w-full rounded-full',
+              !featured && 'bg-foreground text-background hover:bg-foreground/90'
             )}
             variant="default"
           >

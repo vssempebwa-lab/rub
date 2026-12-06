@@ -141,6 +141,12 @@ function isMissingTeamMemberCmsColumn(error: { code?: string; message?: string }
 }
 
 export function AdminSiteCustomizationPanel({ userId }: AdminSiteCustomizationPanelProps) {
+  // ?tab=pricing (from dashboard shortcuts) opens that section directly.
+  const [activeTab, setActiveTab] = useState('colors');
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    if (requested) setActiveTab(requested);
+  }, []);
   const [settings, setSettings] = useState<SiteCustomizationSettings>(defaultSiteSettings);
   const [content, setContent] = useState<SiteContentMap>(defaultSiteContent);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -506,7 +512,7 @@ export function AdminSiteCustomizationPanel({ userId }: AdminSiteCustomizationPa
         </p>
       </div>
 
-      <Tabs defaultValue="colors" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="flex h-auto flex-wrap gap-1">
           <TabsTrigger value="colors">Colors</TabsTrigger>
           <TabsTrigger value="pricing">Pricing</TabsTrigger>
@@ -746,7 +752,7 @@ export function AdminSiteCustomizationPanel({ userId }: AdminSiteCustomizationPa
                   <CardTitle>Testimonials</CardTitle>
                   <CardDescription>Add, edit, remove, and feature homepage testimonials.</CardDescription>
                 </div>
-                <Button size="sm" onClick={() => setTestimonials([{ id: '', client_name: '', client_title: '', content: '', rating: 5, image_url: '', is_featured: true, created_at: '' }, ...testimonials])}>
+                <Button size="sm" onClick={() => setTestimonials([{ id: '', client_name: '', client_title: '', content: '', rating: 5, image_url: '', is_featured: true, status: 'approved', service_name: null, created_at: '' }, ...testimonials])}>
                   <Plus className="h-4 w-4 mr-2" /> Add
                 </Button>
               </CardHeader>

@@ -1,84 +1,76 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Camera, CalendarDays } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fetchPublicPricing } from '@/features/website/api/pricing';
-import {
-  eventPricing as fallbackEventPricing,
-  photoshootPricing as fallbackPhotoshootPricing,
-  type EventPricingContext,
-  type PhotoshootPricingItem,
-} from '@/lib/pricing-data';
-import { EventPricingTabs } from './event-pricing-tabs';
-import { PhotoshootPricingGrid } from './photoshoot-pricing-grid';
+import { fallbackPricingGroups, type PricingGroup } from '@/lib/pricing-data';
+import { ServicePricingTabs } from './service-pricing-tabs';
 
 export function PricingSection() {
-  const [eventPricing, setEventPricing] = useState<EventPricingContext[]>([...fallbackEventPricing]);
-  const [photoshootPricing, setPhotoshootPricing] = useState<PhotoshootPricingItem[]>([
-    ...fallbackPhotoshootPricing,
-  ]);
+  const [groups, setGroups] = useState<PricingGroup[]>([...fallbackPricingGroups]);
+  const [activeGroup, setActiveGroup] = useState(fallbackPricingGroups[0]?.id ?? '');
+  // The service shown in each group, so switching groups and back keeps the visitor's place.
+  const [activeService, setActiveService] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    fetchPublicPricing().then((pricing) => {
-      setEventPricing(pricing.eventPricing);
-      setPhotoshootPricing(pricing.photoshootPricing);
+    fetchPublicPricing().then((loaded) => {
+      setGroups(loaded);
+      // /pricing?service=wedding (from the Services page) opens straight on that service.
+      const wanted = new URLSearchParams(window.location.search).get('service');
+      const match = wanted
+        ? loaded.find((group) => group.services.some((service) => service.id === wanted))
+        : undefined;
+      if (match && wanted) {
+        setActiveGroup(match.id);
+        setActiveService({ [match.id]: wanted });
+      } else if (!loaded.some((group) => group.id === activeGroup)) {
+        setActiveGroup(loaded[0]?.id ?? '');
+      }
     });
+    // Runs once on load; activeGroup here is only the initial fallback value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <section className="bg-background py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="page-container">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-orange-700">
-            Rub Shoots Photography
-          </p>
+          <p className="eyebrow">Rub Shoots Photography</p>
           <h1 className="mt-3 font-[family-name:var(--font-playfair)] text-4xl font-bold tracking-normal text-foreground sm:text-5xl">
             Photography pricing for moments that matter
           </h1>
           <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">
-            Choose structured full-day event coverage or a focused photoshoot session.
-            Events share the Mikolo tier system, while each photoshoot has its own scope.
+            Choose your service, then pick the Silver, Gold or Platinum package that fits your day.
           </p>
         </div>
 
-        <Tabs defaultValue="events" className="mt-10 w-full">
-          <div className="flex justify-center">
-            <TabsList className="h-auto rounded-lg bg-stone-100 p-1">
-              <TabsTrigger
-                value="events"
-                className="gap-2 rounded-md px-4 py-2 data-[state=active]:bg-red-700 data-[state=active]:text-white"
-              >
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                Events
-              </TabsTrigger>
-              <TabsTrigger
-                value="photoshoots"
-                className="gap-2 rounded-md px-4 py-2 data-[state=active]:bg-red-700 data-[state=active]:text-white"
-              >
-                <Camera className="h-4 w-4" aria-hidden="true" />
-                Photoshoots
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value="events" className="mt-10">
-            <EventPricingTabs eventPricing={eventPricing} />
-          </TabsContent>
-
-          <TabsContent value="photoshoots" className="mt-10">
-            <div className="mx-auto mb-8 max-w-2xl text-center">
-              <h2 className="font-[family-name:var(--font-playfair)] text-3xl font-bold">
-                Photoshoot Sessions
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Independent session cards with placeholder prices and deliverables ready
-                to confirm in the data file.
-              </p>
+        {groups.length > 0 && (
+          <Tabs value={activeGroup} onValueChange={setActiveGroup} className="mt-10 w-full">
+            <div className="flex justify-center">
+              <TabsList className="h-auto flex-wrap justify-center rounded-3xl bg-muted p-1 sm:rounded-full">
+                {groups.map((group) => (
+                  <TabsTrigger
+                    key={group.id}
+                    value={group.id}
+                    className="rounded-full px-5 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-soft"
+                  >
+                    {group.name}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
             </div>
-            <PhotoshootPricingGrid photoshootPricing={photoshootPricing} />
-          </TabsContent>
-        </Tabs>
+
+            {groups.map((group) => (
+              <TabsContent key={group.id} value={group.id} className="mt-6">
+                <ServicePricingTabs
+                  services={group.services}
+                  value={activeService[group.id] ?? group.services[0]?.id ?? ''}
+                  onValueChange={(serviceId) => setActiveService((current) => ({ ...current, [group.id]: serviceId }))}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
+        )}
       </div>
     </section>
   );

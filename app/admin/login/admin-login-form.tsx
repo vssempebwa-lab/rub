@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
@@ -49,11 +49,8 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div className="w-full max-w-sm rounded-lg border bg-background p-6 shadow-sm">
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <LockKeyhole className="h-5 w-5" />
-        </span>
+    <div className="w-full rounded-2xl border border-white/10 bg-background p-6 shadow-2xl sm:p-7">
+      <div className="mb-6">
         <div>
           <h1 className="text-xl font-semibold">Admin sign in</h1>
           <p className="text-sm text-muted-foreground">Restricted workspace access</p>

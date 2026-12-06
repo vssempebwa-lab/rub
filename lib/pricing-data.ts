@@ -1,5 +1,3 @@
-export type PricingCategory = 'event' | 'photoshoot';
-
 export type EventTierName = 'Silver' | 'Gold' | 'Platinum';
 
 export type PricingPackage = {
@@ -17,18 +15,19 @@ export type EventPricingTier = PricingPackage & {
   isFeatured?: boolean;
 };
 
-export type EventPricingContext = {
+/** One service (e.g. "Wedding") and its Silver, Gold and Platinum packages. */
+export type ServicePricing = {
   id: string;
   name: string;
-  category: 'event';
   description: string;
   tiers: readonly EventPricingTier[];
 };
 
-export type PhotoshootPricingItem = PricingPackage & {
+/** A service group from the Services page (e.g. "Ceremonies"), holding its services' pricing. */
+export type PricingGroup = {
   id: string;
-  category: 'photoshoot';
-  shootType: string;
+  name: string;
+  services: readonly ServicePricing[];
 };
 
 export const currencyCode = 'UGX';
@@ -36,7 +35,7 @@ export const currencyCode = 'UGX';
 export const contactLink = '/contact';
 
 export const eventPackageNote =
-  'Full coverage is done on both sides (Bride & Groom). Captured with full-frame cameras and premium lights.';
+  'Full coverage is done on both sides (Bride & Groom), captured with full-frame cameras and premium lights.';
 
 export const eventPricingTiers: readonly EventPricingTier[] = [
   {
@@ -71,7 +70,8 @@ export const eventPricingTiers: readonly EventPricingTier[] = [
       'A3 photobook (standard)',
       'Hard drive (full delivery)',
       'Online gallery (sharing & downloads)',
-      '2 premium A2 photo boards + 4 A3 boards',
+      '2 premium A2 photo boards',
+      '4 A3 photo boards',
     ],
     notes: eventPackageNote,
     isFeatured: true,
@@ -80,7 +80,7 @@ export const eventPricingTiers: readonly EventPricingTier[] = [
     tier: 'Platinum',
     name: 'Platinum Package',
     price: 5500000,
-    duration: 'Full day coverage',
+    duration: 'Full-day coverage',
     numberOfPhotographers: '2 photographers, 3 videographers',
     deliverables: [
       '500+ professionally edited photos',
@@ -90,124 +90,37 @@ export const eventPricingTiers: readonly EventPricingTier[] = [
       '3 A3 photobooks (extended)',
       'Hard drive (full delivery)',
       'Online gallery (sharing & downloads)',
-      'Premium 2xA3, 2xA2, 1xA1 photo boards',
+      'Premium photo boards: 2 A3, 2 A2 and 1 A1',
       'Same-day teaser video',
-      'Live stream',
+      'Live streaming',
       'Memory lane',
     ],
     notes: eventPackageNote,
   },
 ];
 
-export const eventPricing: readonly EventPricingContext[] = [
+// Shown only if the pricing table can't be reached; the live prices come from Supabase.
+export const fallbackPricingGroups: readonly PricingGroup[] = [
   {
-    id: 'introduction',
-    name: 'Introduction Ceremony',
-    category: 'event',
-    description:
-      'Traditional ceremony coverage with the shared Mikolo Silver, Gold, and Platinum structure.',
-    tiers: eventPricingTiers,
-  },
-  {
-    id: 'wedding',
-    name: 'Wedding',
-    category: 'event',
-    description:
-      'Wedding day coverage using the same trusted Mikolo Silver, Gold, and Platinum package structure.',
-    tiers: eventPricingTiers,
+    id: 'ceremonies',
+    name: 'Ceremonies',
+    services: [
+      {
+        id: 'kwanjula-introduction',
+        name: 'Kwanjula / Introduction',
+        description: 'Kwanjula coverage for both families, from arrival to the final blessings.',
+        tiers: eventPricingTiers,
+      },
+      {
+        id: 'wedding',
+        name: 'Wedding',
+        description: 'Wedding day coverage from preparations and the ceremony through to the reception.',
+        tiers: eventPricingTiers,
+      },
+    ],
   },
 ];
 
-export const photoshootPricing: readonly PhotoshootPricingItem[] = [
-  {
-    id: 'indoor',
-    category: 'photoshoot',
-    shootType: 'Indoor Photoshoot',
-    name: 'Indoor Studio Session',
-    price: 150000,
-    duration: '2 hours',
-    numberOfPhotographers: '1 photographer',
-    deliverables: [
-      '50 high-quality edited photos',
-      'Studio lighting setup',
-      'Professionally edited photos',
-      'Online gallery for sharing & downloads',
-    ],
-  },
-  {
-    id: 'outdoor',
-    category: 'photoshoot',
-    shootType: 'Outdoor Photoshoot',
-    name: 'Outdoor Lifestyle Session',
-    price: 200000,
-    duration: '3 hours',
-    numberOfPhotographers: '1 photographer',
-    deliverables: [
-      '75 high-quality edited photos',
-      'Location-based creative direction',
-      'Professionally edited photos',
-      'Online gallery for sharing & downloads',
-    ],
-  },
-  {
-    id: 'family-newborn',
-    category: 'photoshoot',
-    shootType: 'Portrait - Family & Newborn',
-    name: 'Family & Newborn Portraits',
-    price: 250000,
-    duration: '2.5 hours',
-    numberOfPhotographers: '1 photographer',
-    deliverables: [
-      '60 edited photos',
-      'Gentle guided portrait session',
-      'Professional editing',
-      'Online gallery for sharing & downloads',
-    ],
-  },
-  {
-    id: 'headshots',
-    category: 'photoshoot',
-    shootType: 'Portrait - Headshots',
-    name: 'Professional Headshots',
-    price: 120000,
-    duration: '1 hour',
-    numberOfPhotographers: '1 photographer',
-    deliverables: [
-      '30 professionally edited headshots',
-      'Clean portrait lighting',
-      'Web and profile-ready image delivery',
-      'Digital download via secure link',
-    ],
-  },
-  {
-    id: 'boudoir',
-    category: 'photoshoot',
-    shootType: 'Portrait - Boudoir',
-    name: 'Boudoir Portrait Session',
-    price: 300000,
-    duration: '2 hours',
-    numberOfPhotographers: '1 photographer',
-    deliverables: [
-      '50 edited photos',
-      'Private guided portrait session',
-      'Professional editing',
-      'Secure online gallery delivery',
-    ],
-  },
-  {
-    id: 'commercial',
-    category: 'photoshoot',
-    shootType: 'Commercial Photoshoot',
-    name: 'Commercial Brand Session',
-    price: 500000,
-    duration: '4 hours',
-    numberOfPhotographers: '2 photographers',
-    deliverables: [
-      '100 professionally edited images',
-      'Product, team, or campaign imagery',
-      'Professionally edited photos',
-      'Usage rights confirmation included',
-    ],
-    notes: 'Usage rights included for marketing and portfolio purposes.',
-  },
-];
+export function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}

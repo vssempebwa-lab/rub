@@ -1,7 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { Camera, Phone, Mail, MapPin, Clock, LayoutDashboard, LogIn } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, LayoutDashboard, LogIn, ArrowUpRight } from 'lucide-react';
 import { useSession } from '@/features/auth/hooks/use-session';
 import { getDashboardPath } from '@/features/auth/utils/dashboard-path';
 import { NAV_LINKS } from '@/components/layout/site-header';
@@ -27,82 +28,95 @@ export function SiteFooter() {
   const whatsappHref = buildWhatsAppUrl(business.social.whatsapp || primaryPhone);
   const telHref = primaryPhone ? `tel:${primaryPhone.replace(/[^\d+]/g, '')}` : '';
 
+  // Dark footer built from the theme's own foreground/background tokens, so admin colors still apply.
+  const muted = 'text-background/60';
+  const linkCls = `${muted} transition-colors hover:text-background`;
+
   return (
-    <footer className="marketing-footer border-t bg-muted/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Camera className="h-6 w-6 text-primary" />
-              <span className="font-[family-name:var(--font-playfair)] text-xl font-bold">{business.businessName}</span>
-            </div>
-            <p className="text-muted-foreground max-w-sm mb-6 text-sm leading-relaxed">
-              {business.footerDescription}
+    <footer className="marketing-footer relative overflow-hidden bg-foreground text-background">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-primary/25 blur-3xl"
+      />
+      <div className="page-container relative pt-20 pb-28">
+        <div className="mb-16 flex flex-col items-start justify-between gap-8 border-b border-background/10 pb-16 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <span className="eyebrow">Let&apos;s create together</span>
+            <p className="font-display mt-5 text-4xl leading-[1.1] sm:text-5xl">
+              Your story deserves to be told beautifully.
             </p>
-            <SocialLinksBar social={business.social} />
+          </div>
+          <Link
+            href="/contact"
+            className="group inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
+          >
+            Start your booking
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <Image src="/logo-mark.png" alt="" width={112} height={112} className="h-14 w-14 rounded-full" />
+              <span className="leading-none">
+                <span className="font-display block text-2xl">{business.businessName}</span>
+                <span className={`mt-1.5 block text-[10px] font-semibold uppercase tracking-[0.3em] ${muted}`}>{business.tagline}</span>
+              </span>
+            </Link>
+            <p className={`mt-4 max-w-sm text-sm leading-relaxed ${muted}`}>{business.footerDescription}</p>
+            <SocialLinksBar
+              social={business.social}
+              className="mt-6 [&_a]:border-background/15 [&_a]:bg-background/5 [&_a]:text-background"
+            />
           </div>
 
-          <div className="md:col-span-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Explore</h4>
-            <ul className="space-y-2.5">
+          <div className="md:col-span-2">
+            <h4 className={`mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] ${muted}`}>Explore</h4>
+            <ul className="space-y-3 text-sm">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                    {link.label}
-                  </Link>
+                  <Link href={link.href} className={linkCls}>{link.label}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="md:col-span-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Contact</h4>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
-              {primaryPhone && <li className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0" /> <a href={telHref} className="transition-colors hover:text-foreground">{primaryPhone}</a></li>}
-              {primaryEmail && <li className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0" /> <a href={`mailto:${primaryEmail}`} className="transition-colors hover:text-foreground">{primaryEmail}</a></li>}
-              {whatsappHref && <li className="flex items-center gap-2"><WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" /> <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">Chat on WhatsApp</a></li>}
-              {location && <li className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0" /> {location}</li>}
-              {business.footerHours && <li className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0" /> {business.footerHours}</li>}
+          <div className="md:col-span-4">
+            <h4 className={`mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] ${muted}`}>Visit &amp; contact</h4>
+            <ul className="space-y-3.5 text-sm">
+              {location && (
+                <li className={`flex gap-3 ${muted}`}>
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> <span className="leading-relaxed">{location}</span>
+                </li>
+              )}
+              {primaryPhone && <li className="flex items-center gap-3"><Phone className="h-4 w-4 shrink-0 text-primary" /> <a href={telHref} className={linkCls}>{primaryPhone}</a></li>}
+              {primaryEmail && <li className="flex items-center gap-3"><Mail className="h-4 w-4 shrink-0 text-primary" /> <a href={`mailto:${primaryEmail}`} className={`${linkCls} break-all`}>{primaryEmail}</a></li>}
+              {whatsappHref && <li className="flex items-center gap-3"><WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" /> <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={linkCls}>Chat on WhatsApp</a></li>}
+              {business.footerHours && <li className={`flex items-center gap-3 ${muted}`}><Clock className="h-4 w-4 shrink-0 text-primary" /> {business.footerHours}</li>}
             </ul>
           </div>
 
           <div className="md:col-span-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">For clients</h4>
-            <ul className="space-y-2.5">
+            <h4 className={`mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] ${muted}`}>For clients</h4>
+            <ul className="space-y-3 text-sm">
               {!loading && (
-                isAuthenticated ? (
-                  <li>
-                    <Link href={dashboardPath} className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-                      <LayoutDashboard className="h-4 w-4" />
-                      Your workspace
-                    </Link>
-                  </li>
-                ) : (
-                  <li>
-                    <Link href="/login" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-                      <LogIn className="h-4 w-4" />
-                      Client portal login
-                    </Link>
-                  </li>
-                )
+                <li>
+                  <Link href={isAuthenticated ? dashboardPath : '/login'} className="inline-flex items-center gap-2 font-medium text-primary transition-opacity hover:opacity-80">
+                    {isAuthenticated ? <LayoutDashboard className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+                    {isAuthenticated ? 'Your workspace' : 'Client portal'}
+                  </Link>
+                </li>
               )}
-              <li>
-                <Link href="/portfolio" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  View galleries
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  Packages & pricing
-                </Link>
-              </li>
+              <li><Link href="/portfolio" className={linkCls}>View galleries</Link></li>
+              <li><Link href="/pricing" className={linkCls}>Packages &amp; pricing</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+        <div className={`mt-16 flex flex-col items-center justify-between gap-3 border-t border-background/10 pt-8 text-xs sm:flex-row ${muted}`}>
           <p>© {new Date().getFullYear()} {business.footerCopyright || `${business.businessName} Photography. All rights reserved.`}</p>
-          <p><Link href="/admin/login" className="hover:text-foreground underline-offset-4 hover:underline">Admin</Link></p>
+          <p><Link href="/admin/login" className="underline-offset-4 hover:text-background hover:underline">Admin</Link></p>
         </div>
       </div>
       <WhatsAppFab phone={primaryPhone} whatsappUrl={business.social.whatsapp} />

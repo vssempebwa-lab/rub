@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { PackageSelect } from '@/components/booking/package-select';
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/hooks/use-toast';
@@ -11,19 +13,23 @@ import { toast } from '@/hooks/use-toast';
 type BookSessionDialogProps = {
   trigger?: React.ReactNode;
   defaultEventType?: string;
+  /** Pre-selects a package, e.g. "Wedding – Gold Package" from a pricing card. */
+  defaultPackage?: string;
 };
 
-export function BookSessionDialog({ trigger, defaultEventType }: BookSessionDialogProps) {
+export function BookSessionDialog({ trigger, defaultEventType, defaultPackage }: BookSessionDialogProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({
+  const emptyForm = {
     client_name: '',
     client_email: '',
     client_phone: '',
     event_date: '',
     event_type: defaultEventType ?? '',
+    package_name: defaultPackage ?? '',
     message: '',
-  });
+  };
+  const [form, setForm] = useState(emptyForm);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,6 +41,7 @@ export function BookSessionDialog({ trigger, defaultEventType }: BookSessionDial
       client_phone: form.client_phone || null,
       event_date: form.event_date || null,
       event_type: form.event_type || null,
+      package_name: form.package_name || null,
       message: form.message || null,
     }]);
 
@@ -46,7 +53,7 @@ export function BookSessionDialog({ trigger, defaultEventType }: BookSessionDial
     }
 
     toast({ title: 'Booking submitted', description: 'We will contact you shortly!' });
-    setForm({ client_name: '', client_email: '', client_phone: '', event_date: '', event_type: defaultEventType ?? '', message: '' });
+    setForm(emptyForm);
     setOpen(false);
   }
 
@@ -71,7 +78,16 @@ export function BookSessionDialog({ trigger, defaultEventType }: BookSessionDial
             <Input placeholder="0705 500291" value={form.client_phone} onChange={(e) => setForm({ ...form, client_phone: e.target.value })} />
             <Input type="date" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} />
           </div>
-          <Input placeholder="Event type (Wedding, Portrait, etc.)" value={form.event_type} onChange={(e) => setForm({ ...form, event_type: e.target.value })} />
+          <div className="space-y-1.5">
+            <Label htmlFor="booking-package">Package</Label>
+            <PackageSelect
+              id="booking-package"
+              value={form.package_name}
+              onChange={(value, option) =>
+                setForm({ ...form, package_name: value, event_type: option?.eventType ?? form.event_type })
+              }
+            />
+          </div>
           <Textarea placeholder="Tell us about your event..." value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? 'Submitting...' : 'Submit booking request'}

@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/lib/supabase';
+import type { Database } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { EventCard, type EventCardData } from './EventCard';
@@ -185,13 +186,14 @@ export default function PhotographerEventsPage() {
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      let query = supabase.from('events').select('*').order('created_at', { ascending: false });
+      // staff_events() returns full rows (incl. passwords/share links) only to admins and photographers.
+      let query = supabase.rpc('staff_events');
       if (session) query = query.or(`photographer_id.eq.${session.user.id},photographer_id.is.null`);
 
-      const { data, error } = await query;
+      const { data, error } = await query.order('created_at', { ascending: false });
       if (error) throw error;
 
-      const rawEvents = data || [];
+      const rawEvents = (data || []) as Database['public']['Tables']['events']['Row'][];
       const eventIds = rawEvents.map((event) => event.id);
       let photosByEvent = new Map<string, { count: number; cover: string | null }>();
 

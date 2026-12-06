@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Image, Heart, Download, Calendar, ArrowUpRight, FolderOpen } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
+import { PUBLIC_EVENT_COLUMNS } from '@/lib/event-columns';
 
 interface Event {
   id: string;
@@ -39,7 +40,7 @@ export default function ClientDashboard() {
       ] = await Promise.all([
         supabase
           .from('events')
-          .select('*')
+          .select(PUBLIC_EVENT_COLUMNS)
           .eq('client_id', user.id)
           .neq('status', 'draft')
           .order('created_at', { ascending: false }),

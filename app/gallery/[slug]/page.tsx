@@ -16,11 +16,8 @@ import { supabase } from '@/lib/supabase';
 import { MarketingPage } from '@/components/layout/marketing-page';
 import { toast } from '@/hooks/use-toast';
 import { downloadFromResponse } from '@/lib/download-file';
-import { isGalleryLinkExpired } from '@/lib/gallery-link-expiry';
 import { defaultSiteSettings, fetchSiteSettings } from '@/features/website/site-settings';
 import { resolvePhotoDisplayUrls } from '@/lib/photo-display-url';
-
-type AccessStep = 'register' | 'otp' | 'password' | 'gallery';
 
 interface Photo {
   id: string;
@@ -44,7 +41,8 @@ interface EventData {
   allow_favorites: boolean;
   allow_downloads: boolean;
   allow_comments: boolean;
-  password: string | null;
+  /** The password itself never reaches the browser; the server checks it. */
+  requiresPassword: boolean;
   status: string;
 }
 
@@ -66,12 +64,7 @@ export default function GalleryPage() {
   const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
   const [password, setPassword] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
-  const [accessStep, setAccessStep] = useState<AccessStep>('register');
-  const [visitorName, setVisitorName] = useState('');
-  const [visitorPhone, setVisitorPhone] = useState('');
-  const [otpCode, setOtpCode] = useState('');
-  const [enteredOtp, setEnteredOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
   const [commentForm, setCommentForm] = useState({ author_name: '', content: '' });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -101,79 +94,54 @@ export default function GalleryPage() {
 
   async function loadGallery() {
     setLoading(true);
-    const identifier = (slug ?? '').trim();
-    // `id` is a uuid column, so comparing it to a non-uuid slug makes PostgREST
-    // return a 400 for the whole query. Only match on `id` when it can be one.
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier);
-    const eventsQuery = supabase.from('events').select('*');
-    const { data: eventData } = isUuid
-      ? await eventsQuery.eq('id', identifier).maybeSingle()
-      : await eventsQuery.eq('gallery_url', identifier).maybeSingle();
-
-    if (eventData) {
-      if (isGalleryLinkExpired(eventData.expiration_date)) {
+    try {
+      // The server decides whether this visitor may see the photos (password + unlock cookie).
+      const response = await fetch(`/api/gallery/${encodeURIComponent((slug ?? '').trim())}`, { cache: 'no-store' });
+      if (response.status === 410) {
         setEvent(null);
         setLinkExpired(true);
-        setLoading(false);
+        return;
+      }
+      if (!response.ok) {
+        setEvent(null);
         return;
       }
 
-      setEvent(eventData);
-      if (!eventData.password) setAuthenticated(true);
-      if (!eventData.password) setAccessStep('gallery');
+      const result: { event: EventData; unlocked: boolean; photos: Photo[] } = await response.json();
+      setEvent(result.event);
+      setAuthenticated(result.unlocked);
+      if (!result.unlocked) return;
 
-      const [{ data: photosData }, { data: favData }, { data: commentsData }] = await Promise.all([
-        supabase.from('photos').select('*').eq('event_id', eventData.id).order('created_at'),
-        supabase.from('favorites').select('photo_id').eq('event_id', eventData.id),
-        supabase.from('comments').select('*').eq('event_id', eventData.id).order('created_at', { ascending: false }),
+      setPhotos(await resolvePhotoDisplayUrls(result.photos));
+      const [{ data: favData }, { data: commentsData }] = await Promise.all([
+        supabase.from('favorites').select('photo_id').eq('event_id', result.event.id),
+        supabase.from('comments').select('*').eq('event_id', result.event.id).order('created_at', { ascending: false }),
       ]);
-
-      if (photosData) setPhotos(await resolvePhotoDisplayUrls(photosData));
       if (favData) setFavorites(new Set(favData.map(f => f.photo_id)));
       if (commentsData) setComments(commentsData);
-    }
-
-    if (!eventData?.password) {
-      setAccessStep('gallery');
-    }
-
-    setLoading(false);
-  }
-
-  function checkPassword() {
-    if (event?.password && password === event.password) {
-      setAuthenticated(true);
-      setAccessStep('gallery');
-    } else {
-      toast({ title: 'Incorrect Password', description: 'Please try again.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
     }
   }
 
-  async function sendOtp() {
-    if (!visitorName.trim() || !visitorPhone.trim()) {
-      toast({ title: 'Missing info', description: 'Enter full name and WhatsApp number.', variant: 'destructive' });
-      return;
-    }
-
-    if (!event) return;
-
-    const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    setOtpCode(generatedOtp);
-    setOtpSent(true);
-    toast({ title: 'OTP sent', description: `Code ${generatedOtp} sent to ${visitorPhone}`, variant: 'default' });
-    setAccessStep('otp');
-  }
-
-  function verifyOtp() {
-    if (!enteredOtp.trim()) {
-      toast({ title: 'Enter OTP', description: 'Please type the code you received.', variant: 'destructive' });
-      return;
-    }
-    if (enteredOtp === otpCode) {
-      setAccessStep('password');
-      toast({ title: 'OTP verified', description: 'Now enter the event password to unlock.', variant: 'default' });
-    } else {
-      toast({ title: 'Invalid OTP', description: 'Please check the code and try again.', variant: 'destructive' });
+  async function checkPassword() {
+    if (!password.trim() || unlocking) return;
+    setUnlocking(true);
+    try {
+      const response = await fetch(`/api/gallery/${encodeURIComponent((slug ?? '').trim())}/unlock`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        toast({ title: 'Could not unlock', description: result.error || 'Please try again.', variant: 'destructive' });
+        return;
+      }
+      setPassword('');
+      await loadGallery();
+    } finally {
+      setUnlocking(false);
     }
   }
 
@@ -224,21 +192,6 @@ export default function GalleryPage() {
     }]);
   }
 
-  function showRegistrationStep() {
-    if (event?.password && accessStep === 'register') {
-      return true;
-    }
-    return false;
-  }
-
-  function showOtpStep() {
-    return event?.password ? accessStep === 'otp' : false;
-  }
-
-  function showPasswordStep() {
-    return event?.password ? accessStep === 'password' : !event?.password;
-  }
-
   async function downloadPhoto(photoId: string) {
     trackDownload(photoId);
     try {
@@ -281,48 +234,32 @@ export default function GalleryPage() {
     );
   }
 
-  if (event.password && !authenticated) {
+  if (event.requiresPassword && !authenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
         <div className="w-full max-w-md text-center">
           <Lock className="h-12 w-12 text-primary mx-auto mb-6" />
-          <h2 className="text-2xl font-bold mb-2">Private Gallery</h2>
-          <p className="text-muted-foreground mb-6">This gallery requires event access before viewing photos.</p>
+          <h2 className="text-2xl font-bold mb-2">{event.name}</h2>
+          <p className="text-muted-foreground mb-6">This is a private gallery. Enter the password from Rub Shoots Photography to view the photos.</p>
 
-          {accessStep === 'register' && (
-            <div className="space-y-4 text-left bg-white rounded-3xl border p-6 shadow-lg">
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Visitor Registration</p>
-                <p className="text-sm text-muted-foreground">Enter your name and WhatsApp number to request an OTP code.</p>
-              </div>
-              <Input placeholder="Full name" value={visitorName} onChange={e => setVisitorName(e.target.value)} />
-              <Input placeholder="WhatsApp phone" value={visitorPhone} onChange={e => setVisitorPhone(e.target.value)} />
-              <Button onClick={sendOtp} className="w-full">Send OTP via WhatsApp</Button>
-            </div>
-          )}
-
-          {accessStep === 'otp' && (
-            <div className="space-y-4 text-left bg-white rounded-3xl border p-6 shadow-lg">
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Enter OTP Code</p>
-                <p className="text-sm text-muted-foreground">We sent a one-time code to your WhatsApp number.</p>
-              </div>
-              <Input placeholder="Enter OTP" value={enteredOtp} onChange={e => setEnteredOtp(e.target.value)} />
-              <Button onClick={verifyOtp} className="w-full">Verify OTP</Button>
-              <Button variant="outline" className="w-full" onClick={() => setAccessStep('register')}>Change Info</Button>
-            </div>
-          )}
-
-          {accessStep === 'password' && (
-            <div className="space-y-4 text-left bg-white rounded-3xl border p-6 shadow-lg">
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Enter Event Password</p>
-                <p className="text-sm text-muted-foreground">Use the password provided by the photographer to unlock the gallery.</p>
-              </div>
-              <Input type="password" placeholder="Event password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && checkPassword()} />
-              <Button onClick={checkPassword} className="w-full">Unlock Event</Button>
-            </div>
-          )}
+          <form
+            onSubmit={(e) => { e.preventDefault(); checkPassword(); }}
+            className="space-y-4 text-left bg-card rounded-3xl border p-6 shadow-lg"
+          >
+            <label htmlFor="gallery-password" className="text-sm font-medium">Gallery password</label>
+            <Input
+              id="gallery-password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Gallery password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+            />
+            <Button type="submit" className="w-full" disabled={unlocking}>
+              {unlocking ? 'Checking…' : 'Unlock gallery'}
+            </Button>
+          </form>
 
           <Link href="/" className="text-sm text-muted-foreground hover:text-foreground mt-6 inline-block">Back to Home</Link>
         </div>

@@ -21,7 +21,6 @@ export default function LoginPage() {
     email: '',
     password: '',
     fullName: '',
-    role: 'photographer' as 'photographer',
   });
 
   useEffect(() => {
@@ -69,18 +68,15 @@ export default function LoginPage() {
         toast({ title: 'Welcome back', description: 'Opening your workspace...' });
         router.push(getDashboardPath(profile?.role));
       } else {
+        // The database creates the profile (as a client) when the account is created.
+        // Photographer and admin access is granted by an admin, never self-assigned.
         const { data, error } = await supabase.auth.signUp({
           email: form.email,
           password: form.password,
+          options: { data: { full_name: form.fullName } },
         });
         if (error) throw error;
         if (data.user) {
-          await supabase.from('profiles').insert([{
-            id: data.user.id,
-            email: form.email,
-            full_name: form.fullName,
-            role: form.role,
-          }]);
           toast({ title: 'Account created', description: 'You can now sign in to your workspace.' });
           setIsLogin(true);
         }

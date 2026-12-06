@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { AdminLoginForm } from './admin-login-form';
+import { AdminAuthShell } from '../admin-auth-shell';
 
 export const metadata: Metadata = {
+  title: 'Admin sign in | Rub Shoots Photography',
   robots: {
     index: false,
     follow: false,
@@ -10,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function AdminLoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/30 px-6 py-12">
+    <AdminAuthShell>
       <AdminLoginForm />
-    </main>
+    </AdminAuthShell>
   );
 }

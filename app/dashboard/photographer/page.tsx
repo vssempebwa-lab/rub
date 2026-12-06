@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FolderOpen, Image, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
+import { PUBLIC_EVENT_COLUMNS } from '@/lib/event-columns';
 
 export default function PhotographerDashboard() {
   const [stats, setStats] = useState({
@@ -25,9 +26,9 @@ export default function PhotographerDashboard() {
         { count: photosCount },
         { data: recentEvents },
       ] = await Promise.all([
-        supabase.from('events').select('*', { count: 'exact', head: true }),
-        supabase.from('photos').select('*', { count: 'exact', head: true }),
-        supabase.from('events').select('*').order('created_at', { ascending: false }).limit(5),
+        supabase.from('events').select('id', { count: 'exact', head: true }),
+        supabase.from('photos').select('id', { count: 'exact', head: true }),
+        supabase.from('events').select(PUBLIC_EVENT_COLUMNS).order('created_at', { ascending: false }).limit(5),
       ]);
 
       setStats({
