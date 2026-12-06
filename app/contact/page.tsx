@@ -163,7 +163,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1.5 block">Phone</label>
-                  <Input placeholder="0705 500291" value={form.client_phone} onChange={e => setForm({ ...form, client_phone: e.target.value })} />
+                  <Input placeholder="+256..." value={form.client_phone} onChange={e => setForm({ ...form, client_phone: e.target.value })} />
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1.5 block">Message</label>
