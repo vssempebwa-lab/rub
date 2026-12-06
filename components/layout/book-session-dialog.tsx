@@ -10,9 +10,10 @@ import { toast } from '@/hooks/use-toast';
 
 type BookSessionDialogProps = {
   trigger?: React.ReactNode;
+  defaultEventType?: string;
 };
 
-export function BookSessionDialog({ trigger }: BookSessionDialogProps) {
+export function BookSessionDialog({ trigger, defaultEventType }: BookSessionDialogProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -20,7 +21,7 @@ export function BookSessionDialog({ trigger }: BookSessionDialogProps) {
     client_email: '',
     client_phone: '',
     event_date: '',
-    event_type: '',
+    event_type: defaultEventType ?? '',
     message: '',
   });
 
@@ -45,7 +46,7 @@ export function BookSessionDialog({ trigger }: BookSessionDialogProps) {
     }
 
     toast({ title: 'Booking submitted', description: 'We will contact you shortly!' });
-    setForm({ client_name: '', client_email: '', client_phone: '', event_date: '', event_type: '', message: '' });
+    setForm({ client_name: '', client_email: '', client_phone: '', event_date: '', event_type: defaultEventType ?? '', message: '' });
     setOpen(false);
   }
 

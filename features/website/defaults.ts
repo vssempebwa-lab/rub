@@ -4,8 +4,8 @@ export const defaultSiteContent: SiteContentMap = {
   business: {
     businessName: 'Rub Shoots',
     tagline: 'Photography Studio',
-    phones: ['0705 500291'],
-    emails: ['hello@rubshoots.com', 'bookings@rubshoots.com'],
+    phones: ['+256705500291'],
+    emails: ['rubshootsphotography@gmail.com'],
     addressLine1: 'Adonai Plaza Opp Be Energy Petrol Station',
     addressLine2: 'Kampala - Entebbe Rd',
     city: 'Kampala',
@@ -13,9 +13,9 @@ export const defaultSiteContent: SiteContentMap = {
     mapAddress: 'Adonai Plaza Opp Be Energy Petrol Station, Kampala - Entebbe Rd, Kampala, Uganda',
     hoursWeekday: 'Monday - Saturday: 9:00 AM - 6:00 PM',
     hoursWeekend: 'Sunday: By appointment',
-    footerHours: 'Mon–Sat, 9AM–6PM',
+    footerHours: 'Mon-Sat, 9AM-6PM',
     footerDescription:
-      'Professional photography for weddings, portraits, graduations, and events across Uganda. This is our public studio website — bookings and portfolio live here.',
+      'Professional photography for weddings, portraits, graduations, and events across Uganda. This is our public studio website - bookings and portfolio live here.',
     footerCopyright: 'Rub Shoots Photography. All rights reserved.',
     currencyCode: 'UGX',
     seoTitle: 'Rub Shoots Photography | Professional Photography Services',
@@ -25,6 +25,7 @@ export const defaultSiteContent: SiteContentMap = {
       instagram: '',
       facebook: '',
       twitter: '',
+      whatsapp: 'https://wa.me/256705500291',
     },
   },
   home: {

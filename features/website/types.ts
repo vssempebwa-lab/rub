@@ -11,11 +11,13 @@ export type SocialLinks = {
   instagram: string;
   facebook: string;
   twitter: string;
+  whatsapp: string;
 };
 
 export type BusinessContent = {
   businessName: string;
   tagline: string;
+  logo?: string;
   phones: string[];
   emails: string[];
   addressLine1: string;
