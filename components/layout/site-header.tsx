@@ -92,10 +92,10 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
               ))}
               <Link
                 href={portalHref}
-                className="ml-2 inline-flex items-center gap-1.5 rounded-md border border-primary/40 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+                className="ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-primary/40 px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
               >
-                <LogIn className="h-4 w-4" />
-                Client Portal
+                <LogIn className="h-3.5 w-3.5" />
+                Sign in
               </Link>
             </nav>
           )}
@@ -135,7 +135,7 @@ export function SiteHeader({ fixed = false, showNav = true, extraActions }: Site
               onClick={closeMobile}
             >
               <LogIn className="h-4 w-4" />
-              Client Portal
+              Sign in
             </Link>
           )}
           {extraActions && <div className="pt-3 mt-2 border-t space-y-2">{extraActions}</div>}

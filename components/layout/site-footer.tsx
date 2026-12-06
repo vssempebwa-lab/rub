@@ -29,7 +29,7 @@ export function SiteFooter() {
 
   return (
     <footer className="marketing-footer border-t bg-muted/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-5">
             <div className="flex items-center gap-2 mb-4">
@@ -102,7 +102,7 @@ export function SiteFooter() {
 
         <div className="border-t mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
           <p>© {new Date().getFullYear()} {business.footerCopyright || `${business.businessName} Photography. All rights reserved.`}</p>
-          <p>Public website · <Link href="/login" className="hover:text-foreground underline-offset-4 hover:underline">Staff & client login</Link></p>
+          <p><Link href="/admin/login" className="hover:text-foreground underline-offset-4 hover:underline">Admin</Link></p>
         </div>
       </div>
       <WhatsAppFab phone={primaryPhone} whatsappUrl={business.social.whatsapp} />
