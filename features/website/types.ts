@@ -10,6 +10,7 @@ export type SiteContentKey =
 export type SocialLinks = {
   instagram: string;
   facebook: string;
+  tiktok: string;
   twitter: string;
   whatsapp: string;
 };

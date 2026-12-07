@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { Instagram, Facebook, Twitter } from 'lucide-react';
+import { Instagram, Facebook, Music2 } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/icons/whatsapp-icon';
 import type { SocialLinks } from '@/features/website/types';
 
@@ -15,7 +14,7 @@ export function SocialLinksBar({ social, className = '', iconClassName = 'h-4 w-
   const links = [
     { key: 'instagram' as const, icon: Instagram, label: 'Instagram' },
     { key: 'facebook' as const, icon: Facebook, label: 'Facebook' },
-    { key: 'twitter' as const, icon: Twitter, label: 'Twitter' },
+    { key: 'tiktok' as const, icon: Music2, label: 'TikTok' },
     { key: 'whatsapp' as const, icon: WhatsAppIcon, label: 'WhatsApp' },
   ].filter((item) => social[item.key]);
 

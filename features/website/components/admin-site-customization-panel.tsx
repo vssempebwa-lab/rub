@@ -1429,8 +1429,9 @@ export function AdminSiteCustomizationPanel({ userId }: AdminSiteCustomizationPa
               <FieldGroup label="Map display address"><Input value={business.mapAddress} onChange={(event) => setContent({ ...content, business: { ...business, mapAddress: event.target.value } })} /></FieldGroup>
               <div className="grid sm:grid-cols-3 gap-4">
                 <FieldGroup label="Instagram"><Input value={business.social.instagram} onChange={(event) => setContent({ ...content, business: { ...business, social: { ...business.social, instagram: event.target.value } } })} /></FieldGroup>
-                <FieldGroup label="TikTok"><Input value={business.social.twitter} onChange={(event) => setContent({ ...content, business: { ...business, social: { ...business.social, twitter: event.target.value } } })} /></FieldGroup>
-                <FieldGroup label="WhatsApp"><Input value={business.social.facebook} onChange={(event) => setContent({ ...content, business: { ...business, social: { ...business.social, facebook: event.target.value } } })} /></FieldGroup>
+                <FieldGroup label="TikTok"><Input value={business.social.tiktok || business.social.twitter} onChange={(event) => setContent({ ...content, business: { ...business, social: { ...business.social, tiktok: event.target.value, twitter: event.target.value } } })} /></FieldGroup>
+                <FieldGroup label="Facebook"><Input value={business.social.facebook} onChange={(event) => setContent({ ...content, business: { ...business, social: { ...business.social, facebook: event.target.value } } })} /></FieldGroup>
+                <FieldGroup label="WhatsApp"><Input value={business.social.whatsapp} onChange={(event) => setContent({ ...content, business: { ...business, social: { ...business.social, whatsapp: event.target.value } } })} /></FieldGroup>
               </div>
               <Button onClick={() => saveContent('business', 'Business info')}><Save className="h-4 w-4 mr-2" /> Save business info</Button>
             </CardContent>

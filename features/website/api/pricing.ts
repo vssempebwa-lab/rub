@@ -31,7 +31,29 @@ function toTier(pkg: PricingPackageRow): EventPricingTier {
   };
 }
 
-type ServiceRow = { name: string; description: string | null; sort_order: number | null; category_id: string | null };
+function toRequestTier(service: ServiceRow): EventPricingTier {
+  return {
+    tier: 'Silver',
+    name: `${service.name} Package`,
+    price: service.starting_price,
+    duration: 'Tailored coverage',
+    numberOfPhotographers: 'To confirm',
+    deliverables: [
+      'Coverage tailored to your event',
+      'Professionally edited photos',
+      'Online gallery for sharing and downloads',
+    ],
+    notes: 'Contact us for a tailored quote.',
+  };
+}
+
+type ServiceRow = {
+  name: string;
+  description: string | null;
+  starting_price: number | null;
+  sort_order: number | null;
+  category_id: string | null;
+};
 type CategoryRow = { id: string; name: string; sort_order: number | null };
 
 /**
@@ -44,7 +66,7 @@ type CategoryRow = { id: string; name: string; sort_order: number | null };
 export async function fetchPublicPricing(): Promise<PricingGroup[]> {
   const [packagesResult, servicesResult, categoriesResult] = await Promise.all([
     supabase.from('pricing_packages').select('*').order('sort_order'),
-    supabase.from('services').select('name, description, sort_order, category_id').order('sort_order'),
+    supabase.from('services').select('name, description, starting_price, sort_order, category_id').order('sort_order'),
     supabase.from('categories').select('id, name, sort_order').order('sort_order'),
   ]);
 
@@ -74,6 +96,25 @@ export async function fetchPublicPricing(): Promise<PricingGroup[]> {
     grouped.set(groupName, servicesInGroup);
   }
 
+  // Keep services visible even before an admin has created package rows for them.
+  // This is what makes categories such as graduation, corporate and other events
+  // appear on the public pricing page instead of silently disappearing.
+  for (const service of services) {
+    const serviceName = service.name.trim();
+    if (!serviceName) continue;
+    const existingGroup = Array.from(grouped.values()).find((serviceMap) =>
+      Array.from(serviceMap.keys()).some((name) => name.toLowerCase() === serviceName.toLowerCase()),
+    );
+    if (existingGroup) continue;
+
+    const groupName =
+      (service.category_id && categoryById.get(service.category_id)?.name) ||
+      OTHER_GROUP;
+    const servicesInGroup = grouped.get(groupName) ?? new Map<string, PricingPackageRow[]>();
+    servicesInGroup.set(serviceName, []);
+    grouped.set(groupName, servicesInGroup);
+  }
+
   const groupRank = (name: string) => categoryByName.get(name.toLowerCase())?.sort_order ?? Number.MAX_SAFE_INTEGER;
   const serviceRank = (name: string) => serviceByName.get(name.toLowerCase())?.sort_order ?? Number.MAX_SAFE_INTEGER;
 
@@ -91,9 +132,26 @@ export async function fetchPublicPricing(): Promise<PricingGroup[]> {
             serviceByName.get(serviceName.toLowerCase())?.description ||
             rows.find((row) => row.description)?.description ||
             `Silver, Gold and Platinum ${serviceName.toLowerCase()} packages.`,
-          tiers: [...rows]
-            .sort((a, b) => (TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9) || (a.sort_order ?? 0) - (b.sort_order ?? 0))
-            .map(toTier),
+          tiers:
+            rows.length > 0
+              ? [...rows]
+                  .sort(
+                    (a, b) =>
+                      (TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9) ||
+                      (a.sort_order ?? 0) - (b.sort_order ?? 0),
+                  )
+                  .map(toTier)
+              : [
+                  toRequestTier(
+                    services.find((service) => service.name.toLowerCase() === serviceName.toLowerCase()) ?? {
+                      name: serviceName,
+                      description: null,
+                      starting_price: null,
+                      sort_order: null,
+                      category_id: null,
+                    },
+                  ),
+                ],
         })),
     }));
 }

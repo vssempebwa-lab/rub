@@ -22,9 +22,10 @@ export const defaultSiteContent: SiteContentMap = {
     seoDescription:
       'Wedding, portrait, graduation, corporate, and event photography. Book your session today.',
     social: {
-      instagram: '',
-      facebook: '',
-      twitter: '',
+      instagram: 'https://www.instagram.com/rub_shoots_photography/',
+      facebook: 'https://www.facebook.com/share/p/1E5ygiZU7e/',
+      tiktok: 'https://www.tiktok.com/@rub_shoots_photography?is_from_webapp=1&sender_device=pc',
+      twitter: 'https://www.tiktok.com/@rub_shoots_photography?is_from_webapp=1&sender_device=pc',
       whatsapp: 'https://wa.me/256705500291',
     },
   },
